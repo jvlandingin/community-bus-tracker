@@ -184,7 +184,7 @@ STOP = One Ayala Terminal        | 14.5505 | 121.0279 | H
 
 # ============================================================
 #  TRAVEL TIMES (optional): how long past trips took to reach each
-#  checkpoint, so that when someone posts a sighting saying a bus
+#  checkpoint, so that when there is a sighting saying a bus
 #  has just left a terminal, the strip can shade the stretch the
 #  bus is probably on by now: from where the slowest past trip
 #  would be to where the fastest would. Without these lines that

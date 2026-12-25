@@ -440,7 +440,7 @@ function run(page, include, label, configText, setup) {
     }
     return out;
   };
-  // The guide hides its sightings section when the route has the board
+  // The guide hides its sightings section when the route has the glow
   // switched off, by id. Rename one of those ids and the guide silently goes
   // back to describing a feature the reader cannot find — the same quiet rot
   // the token check above exists for, so it is checked the same way.
@@ -1531,10 +1531,12 @@ function run(page, include, label, configText, setup) {
     check(emptyNote.classList.contains('idle') && !!emptyNote.querySelector('.statusdot:not(.live)') && !emptyNote.querySelector('svg'),
       'beside the grey dot the sharing tab shows for Not sharing, and no bus drawn');
 
-    check(d.getElementById('sightSummary').textContent === 'Seen a bus? Post it' &&
+    // The sightings box came off the tab in December 2026, the maintainer's
+    // word: clutter. Nothing on the page posts a sighting any more.
+    check(!d.getElementById('sightFold') && !/>\s*Post sighting\s*</.test(d.body.innerHTML) && typeof w.addSighting === 'undefined' &&
           d.querySelector('.adminFoot a').textContent.trim() === 'Admin',
-      'the sightings card asks in four words, and the organizers\' link is one',
-      d.getElementById('sightSummary').textContent + ' | ' + d.querySelector('.adminFoot a').textContent.trim());
+      'there is no sightings box and nothing to post one with, and the organizers\' link is one word',
+      d.querySelector('.adminFoot a').textContent.trim());
 
     // With a bus live, the line under the headline is for screen readers only
     // (October 2026): on screen the chips right under it say where each bus
@@ -2338,11 +2340,6 @@ function run(page, include, label, configText, setup) {
       check(!/class="rideart still"/.test(waitPop()), 'and the first report from 300 m on puts it back on the road');
       await pollWith({ data: [] });
       check(w.eval('BUSES').length === 0 && w.eval('Object.keys(STANDS).length') === 0, 'a bus gone from the map leaves nothing behind');
-      // The maintainer's call (October 2026): an empty map no longer opens
-      // the sightings board; it stays folded until the reader taps it.
-      const sightFold = w.document.getElementById('sightFold');
-      check(w.eval('sightingsOn()') && sightFold && !sightFold.open,
-        'and an empty map leaves the sightings board folded until tapped');
       sim.reply.get_positions = () => ({ data: [] });
 
       // Another tab still sharing it: left alone.
@@ -2573,11 +2570,11 @@ function run(page, include, label, configText, setup) {
     ok.w.closeModal('privModal');
   }
 
-  console.log('\n=== 16. saying a bus or a sighting is wrong ===');
-  // "Not a real bus?" in a popup and "Wrong?" on the board tell the
-  // organizers and nobody else (sql/15-say-wrong.sql). What is checked here is
-  // what the page sends, that the button stops asking, and that a tap that
-  // did not land gives the button back instead of saying it was sent.
+  console.log('\n=== 16. saying a bus is wrong ===');
+  // "Not a real bus?" in a popup tells the organizers and nobody else
+  // (sql/15-say-wrong.sql). What is checked here is what the page sends, that
+  // the button stops asking, and that a tap that did not land gives the
+  // button back instead of saying it was sent.
   {
     const sim = { calls: [], sightings: [], fail: false, warned: [] };
     const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -2630,36 +2627,32 @@ function run(page, include, label, configText, setup) {
       'remembered for this visit, in sessionStorage');
     check(!/wrong/.test(Object.keys(w.localStorage).join()), 'and never between visits');
 
-    // The board.
+    // A sighting the database still returns glows on the strip, and nothing
+    // of what was sent is written anywhere on the page.
     const where = w.eval('CHECKPOINTS[2].name');
     sim.sightings = [
-      { sid: 41, body: '▲ Northbound at ' + where, created_at: new Date().toISOString() },
-      { sid: 42, body: '▼ Southbound at ' + where, created_at: new Date().toISOString() }
+      { sid: 41, body: '▼ Southbound at ' + where + ' · typed by a stranger', created_at: new Date().toISOString() },
+      { sid: 42, body: 'typed by a stranger', created_at: new Date().toISOString() }
     ];
     w.eval('lastSightingsAt = 0');
     await w.pollSightings();
-    const list = d.getElementById('sightingsList');
-    const wrongs = [...list.querySelectorAll('button.wrongbtn')];
-    check(wrongs.length === 2 && wrongs[0].textContent === 'Wrong?' && wrongs[0].getAttribute('onclick') === "sayWrong('sighting','41')",
-      'every sighting on the board has its own "Wrong?", naming it', wrongs.map(b => b.getAttribute('onclick')).join(' '));
-    await w.sayWrong('sighting', '41');
-    const two = sent()[1];
-    check(!!two && two.args.p_kind === 'sighting' && two.args.p_target === '41',
-      'a tap on one sends that sighting\'s number', two && JSON.stringify(two.args));
-    check(list.querySelectorAll('button.wrongbtn').length === 1 && /Sent/.test(list.querySelector('.sighting').textContent),
-      'and that line says Sent at once, without waiting for the next poll');
+    check(d.querySelectorAll('#trackStrip .sightband').length === 1 && !!d.querySelector('#trackStrip .sightband.sb'),
+      'a sighting still glows on the strip, and one that names no place draws nothing');
+    check(!/typed by a stranger/.test(d.body.textContent) && !d.querySelector('.sighting'),
+      'and its text is shown nowhere');
 
     // A tap that does not land: the button comes back, and the console says
     // which migration is missing.
     sim.fail = true;
-    await w.sayWrong('sighting', '42');
-    await waitFor(() => sent().length === 3);
+    const PUB2 = 'b2'.repeat(16), bus2 = { ...bus, id: PUB2, members: [PUB2] };
+    await w.sayWrong('bus', PUB2);
+    await waitFor(() => sent().length === 2);
     await pause(50);
-    check(list.querySelectorAll('button.wrongbtn').length === 1 &&
-          !JSON.parse(w.sessionStorage.getItem('wt-wrong') || '[]').includes('s:42'),
+    check(!!ask(pop(bus2)) &&
+          !JSON.parse(w.sessionStorage.getItem('wt-wrong') || '[]').includes('b:' + PUB2),
       'a failed tap gives the button back rather than saying Sent');
     check(sim.warned.some(m => /15-say-wrong\.sql/.test(m)), 'and the console names the migration to run');
-    check(!/[0-9]+ (riders|reports|people)/i.test(list.textContent + pop(bus).textContent),
+    check(!/[0-9]+ (riders|reports|people)/i.test(pop(bus).textContent + pop(bus2).textContent),
       'no count is ever drawn for riders');
     w.close();
   }

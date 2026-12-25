@@ -241,7 +241,7 @@ treated an unguessable session id as a credential.
 
 **Settings live in the database**, not config: operating hours (a weekday set
 and, optionally, a weekend one; each window may carry its own interval),
-headway, expiry times, sharer cap, and whether the sightings board is shown at
+headway, expiry times, sharer cap, and whether sightings glow on the strip at
 all. The hours block in `index.html` is the only reader of the hours object
 and the interval, through `hoursFor()` and `headwayAt()`; `test-hours.js`
 fails if anything outside it reads either directly. Edited in `admin.html`, re-read by the app every 60 seconds,
@@ -421,7 +421,8 @@ tickets and the bus. `docs/ARCHITECTURE.md`, "Dressing the bus".
 
 **A rider can say a bus or a sighting is wrong** (October 2026,
 `sql/15-say-wrong.sql`): "Not a real bus?" on the place line of a bus's popup,
-"Wrong?" on each sighting, and since `sql/19-tip-reports.sql` "Report this
+"Wrong?" on each sighting until the box that listed them went (December
+2026), and since `sql/19-tip-reports.sql` "Report this
 number" or "Report this QR" under a sharer's tip. It is what Play's content rating means by
 reporting, and it is fenced like salamat: a child of the bus row or the
 sighting row by cascade, so it dies with them; a scrambled mark, never the
@@ -508,12 +509,14 @@ Without a row it stays where it was seen for one interval. It is a range drawn
 under the pills, named in places and never in minutes; `test-strip.js` fails if
 that code speaks of a time to come. Rows exist northbound only until southbound
 has data. Live pills breathe. `docs/ARCHITECTURE.md` has why a stretch and not
-a ghost bus. **Sightings are picked, never typed** (October 2026): direction,
-place and time come from lists, and the board draws each post from those parts
-with `sightingWords()`, never from the text that was sent. Free text anyone can
-type and everyone can read is user-generated content on Google Play, which
-then wants posting rules, a Report button and someone answering reports;
-`test-strip.js` fails if a typing box or the sent text comes back.
+a ghost bus. **The box they were posted
+from is gone** (December 2026, the maintainer: "It's just clutter"), with its
+list and its "Wrong?"; no page posts a sighting now, so the glow draws only
+what the database may still return. Sightings were picked, never typed, and if
+posting ever comes back it stays that way: free text anyone can type and
+everyone can read is user-generated content on Google Play, which then wants
+posting rules, a Report button and someone answering reports. `test-strip.js`
+fails if a way to post or the sent text comes back.
 
 **The app keeps exactly eight things between visits**, and the Android app a
 ninth (the share key, so a sharer is not asked for the PIN every trip after
@@ -568,8 +571,7 @@ link" as a row of words under it, and is as wide as the map leaves beside
 the zoom buttons (`popupWidth()`: a fixed 240 px ran 38 px off a 360 px
 phone's map); with buses live the line under the headline is for screen
 readers only, and nothing under the chips asks for a tap; on board the stop
-card's line is the next stop alone; the sightings card says "Seen a bus? Post
-it" and the organizers' link "Admin". The empty map's card inside hours is a pill
+card's line is the next stop alone; the organizers' link says "Admin". The empty map's card inside hours is a pill
 with its line alone, "Nobody is sharing right now", beside the sharing tab's
 grey "Not sharing" dot: its I'm on the bus button went too, and the bus glyph
 it had, which on a map where a bus means a live one said the opposite. "No

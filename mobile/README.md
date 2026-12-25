@@ -174,13 +174,10 @@ bundle explorer offers a signed universal APK carrying Play's own signature.
     the public map by the sharer's own choice (outside the route area, on the
     sharer's own phone only), deleted when the trip ends.
     The trip's direction and the bus number, if typed, go with it.
-  - *App activity, other user-generated content*: a sighting, picked from
-    lists (direction, place, time) and never typed, with no name, deleted
-    after a couple of hours.
   - *App activity, app interactions*: a salamat tap, stored scrambled so it
     counts once per bus, deleted when that trip ends; and a "Not a real
-    bus?", "Wrong?" or tip "Report" tap, stored the same way, seen only by
-    the organizer, deleted when that trip ends or that sighting expires.
+    bus?" or tip "Report" tap, stored the same way, seen only by the
+    organizer, deleted when that trip ends.
   - *Device or other IDs*: a random ID made fresh for each trip, and one made
     fresh by each open page for the live count of watchers, deleted three
     minutes after the page closes.
@@ -216,15 +213,16 @@ bundle explorer offers a signed universal APK carrying Play's own signature.
   peer-to-peer payment that does not use Play's billing. The app never
   learns whether anyone paid, or how much, and takes no cut.
 - **Content rating:** no violence, no gambling, no ads. Users share their
-  location with everyone (while sharing) and can post sightings, which are
-  picked from lists, so there is no free text to moderate. The questionnaire's
+  location with everyone (while sharing), and there is no free text to
+  moderate. (Sightings, picked from lists, went in December 2026 with the box
+  they were posted from.) The questionnaire's
   answers (October 2026): users interact, yes; user-generated content is the
   main content, yes (every bus on the map is a user's); nudity and graphic
   violence, no; can block, yes (an organizer's Stop keeps that phone off for 6
-  hours, and Delete removes a sighting); **can report, yes**, since
-  `sql/15-say-wrong.sql`: "Not a real bus?" in a bus's popup, "Report" on a
-  sharer's tip number or QR (`sql/19-tip-reports.sql`), and "Wrong?" on
-  each sighting, counted beside Stop and Delete on the admin page; chat
+  hours); **can report, yes**, since
+  `sql/15-say-wrong.sql`: "Not a real bus?" in a bus's popup, and "Report"
+  on a sharer's tip number or QR (`sql/19-tip-reports.sql`), counted beside
+  Stop and Ban tips on the admin page; chat
   moderation, no (there is no chat); limited to invited friends, no (anyone
   with the link sees the map); online content, yes (the app loads the live
   site). Reports are only useful if somebody reads them: an organizer has to

@@ -6,8 +6,7 @@ account, or any personal data.
 It was built for one new bus route in Cavite, Philippines, where buses run about
 every 30 minutes, no other company serves the corridor, and commuters find out
 where the bus is by asking in a Messenger group chat. Anyone on board can share
-the bus's position for a trip. Everyone else can watch. When nobody is sharing,
-people can post text sightings instead.
+the bus's position for a trip. Everyone else can watch.
 
 It is not affiliated with, run by, or endorsed by any bus company. The app says
 so itself, in the header strip and in "How your data is handled", because
@@ -84,11 +83,6 @@ company's name or initials, for the same reason.
   maroon, and a link posted in a group chat previews with a picture of the
   route on a bus's LED signboard. From September to Three Kings a parol hangs
   in the header (the admin page can switch it off).
-- **Sightings:** a board for when nobody is sharing GPS. Direction and nearest
-  landmark are picked rather than typed, so recent ones also show on the
-  progress strip as dashed marks — clearly not live GPS. Can be switched off
-  per route from the admin page, which hides it from the tracker and the guide
-  alike.
 - **Admin page:** operating hours, a pinned notice, live sharers, sighting
   moderation, and key rotation. Needs a separate admin key.
 - **A tour:** two one-minute practice runs on the real page, one for watching

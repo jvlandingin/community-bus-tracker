@@ -987,10 +987,10 @@
   /* "I'm on this bus", and once tapped "I got off": the card's own colour,
      because it is about the reader's stop, not about the bus. */
   .buspop .buslink.onit{color:var(--mine-ink);}
-  /* "Not a real bus?" and the board's "Wrong?": a word to the organizers,
-     so the quietest thing in the popup and on the board, a plain link at
-     the end of a line that is there anyway. The padding is taken back by
-     the margin so the target is bigger than the line it adds nothing to.
+  /* "Not a real bus?": a word to the organizers, so the quietest thing in
+     the popup, a plain link at the end of a line that is there anyway. The
+     padding is taken back by the margin so the target is bigger than the
+     line it adds nothing to.
      Named wrong*, never report* or flag*: see sayWrong(). */
   .buspop .pwhere{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
   .wrongbtn{
@@ -998,8 +998,6 @@
     font:inherit; font-size:var(--fs-cap); font-weight:700; color:var(--muted); text-decoration:underline; cursor:pointer;
   }
   .wrongdone{flex:none; display:block; margin-left:auto; white-space:nowrap; font-size:var(--fs-cap); font-weight:700; color:var(--muted);}
-  .sighting .wrongbtn{margin:-4px 0 -6px auto; padding:4px 0 6px 6px;}
-  .sighting .wrongdone{margin-top:2px; text-align:right;}
   /* And the other end of it, on the screen of the person being thanked.
      --ok-ink because it is spelling a word, not painting a shape. */
   .tyline{
@@ -1099,21 +1097,17 @@
   }
   .btn-stop{background:var(--lost); color:#fff;}
   .btn-ghost{background:var(--paper); color:var(--ink); border:1.5px solid var(--line);}
-  input[type=text], input[type=time], select{
+  input[type=text]{
     width:100%; min-height:var(--tap); padding:12px; border-radius:var(--r-m); border:1.5px solid var(--line);
     background:var(--surface); color:var(--ink); font-size:var(--fs-body); font-family:inherit;
   }
-  input[type=text]:focus, input[type=time]:focus, select:focus{outline:none; border-color:var(--brand-ink);}
-  .fielderr{font-size:var(--fs-label); color:var(--lost-ink); font-weight:700; margin-top:8px;}
+  input[type=text]:focus{outline:none; border-color:var(--brand-ink);}
   .hint{font-size:var(--fs-label); color:var(--muted); margin-top:10px; line-height:1.55;}
   .hint:empty{display:none;}
   .badge{
     display:inline-block; font-size:var(--fs-cap); padding:3px 9px; border-radius:999px;
     background:var(--maroon-soft); color:var(--brand-ink); font-weight:800; letter-spacing:.06em;
   }
-  .sighting{display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:var(--fs-small);}
-  .sighting:last-child{border-bottom:none;}
-  .sighting .time{color:var(--muted); white-space:nowrap; font-size:var(--fs-cap); padding-top:2px;}
   .hidden{display:none !important;}
 
   /* Share flow */
@@ -1614,9 +1608,9 @@
      Most of this page is labels, buttons, names and numbers, and those are
      set condensed from body down. Anything that is read as a sentence is
      set in the normal width, which is easier going over a few lines. */
-  .privacy-detail p, .modal-card p, .hint, .headway, .gate p, .sighting, .fielderr,
+  .privacy-detail p, .modal-card p, .hint, .headway, .gate p,
   #noticeText, .stoplist .empty, .mapnote .s, .tkt-fine, .privacybar button, .status-sub,
-  input[type=text], input[type=time], select{font-family:var(--font-text);}
+  input[type=text]{font-family:var(--font-text);}
 
   /* ---- Motion ----------------------------------------------------------
      Everything in this section is decorative. Nothing here says anything
@@ -1703,7 +1697,7 @@
 
   /* Ages and distances tick over every few seconds; equal-width digits stop
      the text around them shivering as 9 becomes 10. */
-  .buschip .age,.status-sub,.mystop-live .rel,.buspop .page,.sighting .time{font-variant-numeric:tabular-nums;}
+  .buschip .age,.status-sub,.mystop-live .rel,.buspop .page{font-variant-numeric:tabular-nums;}
 
   /* The privacy text and the stop picker scroll inside a pinned card; the
      default scrollbar is the one piece of browser chrome left inside it. */
@@ -2024,7 +2018,7 @@
       <p>If you save a stop, the stop is kept on your device and the distance to the bus is worked out there too — the page already knows where the buses are, so nothing extra is asked of the server and nothing about you is sent to it. Searching for a stop or a place happens on your phone as well: the list of places along the route comes whole from this site, so <b>what you type is never sent</b>. If you tell a bus's popup “I'm on this bus”, the card follows that bus to your stop instead; which bus you picked is kept only until you close the page or the app, and is never sent either. Nor is how far you rode it, which your phone works out to decide one thing: when you tap “I got off” after riding at least a kilometre, and that bus's sharer accepts tips, you are asked if you want to say thanks with a tip. Your phone asks our server for that one bus's QR or number to show you, and nothing more. If you pay it, you pay it in your own payment app, like any QR; <b>this app never learns whether you did, or how much</b>.</p>
       <p>One thing is counted automatically, and it is worth saying plainly: while this page is open it sends a random ID every minute, so the organizer, and anyone sharing a bus, can see <b>how many</b> devices have the map open right now — a single number, nothing more. The ID is made up fresh by this tab, it isn't linked to you, your phone or anything else you do here, and it is <b>deleted three minutes after you close the page</b>. There is no way to go from that number back to a person, and no record of it is kept afterwards.</p>
       <p>One more thing can leave your device, and only if you tap it: <b>Salamat</b>, on a bus, to thank whoever is carrying the phone. What's stored is a scrambled value that can't be traced back to you, can't be matched against anything else here, and exists only so a second tap on the same bus isn't counted twice — not your ID, not your location, not which bus you're on. <b>It is deleted the moment that trip ends.</b> Only the person sharing that bus can see the number. On our side it never adds up across trips: <b>no running total is kept for any driver or any bus on the server.</b> The sharer's own phone adds theirs up for their bus in My tickets, and that never leaves it.</p>
-      <p>And one more, also only if you tap it: <b>Not a real bus?</b>, on a bus, <b>Wrong?</b>, on a sighting, or <b>Report</b>, on a sharer's tip number or QR, to tell the organizer something looks wrong. It is stored the same scrambled way as Salamat, so it can't be traced back to you and a second tap isn't counted twice. <b>Only the organizer sees how many</b>, not the sharer and not other riders, and it is deleted when that trip ends or the sighting expires. Nothing happens on its own: the organizer looks and decides.</p>
+      <p>And one more, also only if you tap it: <b>Not a real bus?</b>, on a bus, or <b>Report</b>, on a sharer's tip number or QR, to tell the organizer something looks wrong. It is stored the same scrambled way as Salamat, so it can't be traced back to you and a second tap isn't counted twice. <b>Only the organizer sees how many</b>, not the sharer and not other riders, and it is deleted when that trip ends. Nothing happens on its own: the organizer looks and decides.</p>
       <p>“Send a link”, in a bus's popup, opens your phone's own sending sheet (or copies the link, where there isn't one) so you can pass it to someone. All the link carries is the bus's public ID, which every visitor's map already has, and it stops working when that trip ends. Nothing about you is in it, and the app sends it nowhere; you do. “Send the tracker”, at the foot of the map, does the same with this site's address and nothing else: not your key or PIN, not your stop, not a bus.</p>
 
       <h4 class="ok">If you share from the bus</h4>
@@ -2040,7 +2034,7 @@
 
       <div id="privSightings">
         <h4 class="ok">Sightings</h4>
-        <p>Picked from lists, never typed. Posted with no name attached and deleted automatically after a couple of hours. Anyone can tap Wrong? on one to tell the organizer, who can delete it.</p>
+        <p>This app no longer takes them. Any still glowing on the route strip has no name attached and is deleted automatically after a couple of hours.</p>
       </div>
 
       <h4 class="hon">To be fully honest</h4>
@@ -2056,7 +2050,7 @@
       <p>A community volunteer, not the bus company. This tool is <b>not affiliated with, run by, or endorsed by Wonderful Transport</b>. The route name and colours are used so you can tell which buses it tracks, nothing more. Positions come from passengers and crew who choose to share, so this is not an official schedule and the company is not responsible for it.</p>
 
       <h4>Accuracy is not guaranteed</h4>
-      <p>Positions come from volunteers' phones, not company dispatch or sensors, so a bus can be a few minutes stale, briefly show the wrong direction before the app catches it, or be missing from the map when nobody happens to be sharing. This tool is provided as-is, with no warranty of accuracy or uptime, and is not liable for delays, missed connections, or any other loss from relying on it. If something looks wrong, trust the sightings board, the posted schedule, or your own eyes over the map.</p>
+      <p>Positions come from volunteers' phones, not company dispatch or sensors, so a bus can be a few minutes stale, briefly show the wrong direction before the app catches it, or be missing from the map when nobody happens to be sharing. This tool is provided as-is, with no warranty of accuracy or uptime, and is not liable for delays, missed connections, or any other loss from relying on it. If something looks wrong, trust the posted schedule or your own eyes over the map.</p>
       <p class="hidden" id="contactBody"></p>
 
       <h4>Why you can trust this</h4>
@@ -2417,57 +2411,6 @@
         </div>
         <div class="headway hidden" id="otherDaysNote"></div>
         <div class="headway" id="headwayNote"></div>
-      </div>
-    </details>
-
-    <!-- Folded until the reader opens it, live buses or not. It used to open
-         itself when none were, as the only answer on the page; the strip now
-         draws every sighting as a glowing stretch and the headline says the
-         newest in words, so the answer is on screen without the form, and
-         the open form made the home screen too much (October 2026). The
-         summary line still says how many are posted. -->
-    <details class="card fold" id="sightFold">
-      <summary>
-        <span class="lbl">
-          <span class="cap">Sightings</span>
-          <span class="val" id="sightSummary">Seen a bus? Post it</span>
-        </span>
-        <span class="chev" aria-hidden="true"><svg class="gi"><use href="#i-chev"/></svg></span>
-      </summary>
-      <div class="foldbody">
-        <div class="hint" style="margin:0 0 12px;" id="sightingIntro">Post it so others know.</div>
-        <!-- Direction and place are pickers rather than free text. The guide
-             used to have to ask people to write "Northbound just passed
-             Amadeo, 6:42am" instead of "Bus coming", which is a lot to ask of
-             someone typing one-handed at a stop. Picked instead of typed, a
-             sighting is always specific, and it comes back in a shape the
-             progress strip can place. Nothing here is typed at all since
-             October 2026: the "Anything else?" box went because anything a
-             stranger can type and everyone can read is user-generated content
-             on Google Play, which then wants posting rules, a Report button on
-             every post and someone answering reports. The board draws each
-             post from its picked parts (sightingWords()), never from the
-             text that was sent. -->
-        <form onsubmit="event.preventDefault(); addSighting();">
-          <div class="seg" id="sightSeg" style="margin:0 0 8px;">
-            <button type="button" id="sightNorth" onclick="pickSightDir('north')">▲ Northbound</button>
-            <button type="button" id="sightSouth" onclick="pickSightDir('south')">▼ Southbound</button>
-          </div>
-          <select id="sightWhere" aria-label="Where you saw the bus"></select>
-          <div style="height:8px"></div>
-          <!-- When, as a clock time, because the post is often behind the
-               sighting: someone copying an operator's "umalis na 3:05" from
-               the group chat, or posting after the bus has gone by. The
-               field starts at now and is written into the body only if it
-               was changed, so an untouched field never stamps a stale
-               minute on a post made a while after the card was opened. -->
-          <div class="hint" style="margin:0 0 4px;">Time you saw it. Leave it for just now.</div>
-          <input type="time" id="sightWhen" aria-label="Time you saw the bus" onchange="this.setAttribute('data-set','1')">
-          <div style="height:8px"></div>
-          <button class="big btn-ghost" type="submit">Post sighting</button>
-          <div class="fielderr hidden" id="sightErr"></div>
-        </form>
-        <div id="sightingsList" style="margin-top:12px;"></div>
       </div>
     </details>
 
@@ -4200,10 +4143,10 @@ let CFG = { SUPABASE_URL:'', SUPABASE_ANON_KEY:'', ROUTE_SLUG:'', SOURCE_URL:'',
 // Live settings, fetched from the database (edited in the admin page).
 // Hours are lists of [start, end] windows in 24h HH:MM, per direction.
 let SET = { hours:{ north:[], south:[] }, headway_min:30,
-            bus_expiry_min:10, sighting_expiry_min:120,
+            bus_expiry_min:10,
             // Absent means on. A route whose stored settings predate this
-            // switch keeps the board it already has; nobody loses a feature
-            // by upgrading. Turning it off is a deliberate act in admin.html.
+            // switch keeps what it already has; nobody loses a feature by
+            // upgrading. Turning it off is a deliberate act in admin.html.
             sightings_enabled:true,
             // Absent means on, for the same reason: the parol and the lights
             // appear in season unless an organizer has switched them off.
@@ -4471,7 +4414,7 @@ async function pollSettings(){
   if (!res.data) return null;                       // slug not recognized
   const st = res.data.settings || {};
   if (st.hours) SET.hours = st.hours;
-  ['headway_min','bus_expiry_min','sighting_expiry_min'].forEach(function(k){
+  ['headway_min','bus_expiry_min'].forEach(function(k){
     if (typeof st[k] === 'number') SET[k] = st[k];
   });
   // Its own line: the loop above only takes numbers.
@@ -6191,11 +6134,10 @@ function busPopupHtml(b){
     '</div>';
 }
 
-// ---- Saying a bus or a sighting is wrong -------------------------------
-// "Not a real bus?" in a bus's popup and "Wrong?" on each sighting: one tap
-// tells the organizers, and the count lands beside the Stop and Delete
-// buttons they already have on admin.html (sql/15-say-wrong.sql). It does
-// nothing by itself. No number of taps takes a bus off the map, because one
+// ---- Saying a bus is wrong ---------------------------------------------
+// "Not a real bus?" in a bus's popup: one tap tells the organizers, and the
+// count lands beside the Stop button they already have on admin.html
+// (sql/15-say-wrong.sql). It does nothing by itself. No number of taps takes a bus off the map, because one
 // person with a few tabs could then take a real one off, and nobody but an
 // organizer sees a count: beside a bus, riders would read it as a verdict.
 // Remembered for the tab only, like salamat, so the button stops asking;
@@ -6217,7 +6159,7 @@ function wrongSet(){
 function saveWronged(){
   try{ sessionStorage.setItem('wt-wrong', JSON.stringify(Object.keys(wrongSet()).slice(-200))); }catch(e){}
 }
-function wrongKey(kind, id){ return (kind === 'bus' ? 'b:' : kind === 'tip' ? 't:' : 's:') + id; }
+function wrongKey(kind, id){ return (kind === 'tip' ? 't:' : 'b:') + id; }
 // Never on the bus this phone is sharing, never on the practice bus, and
 // only for an id that is safe to put in a handler.
 function wrongControl(b, linkable){
@@ -6227,12 +6169,6 @@ function wrongControl(b, linkable){
   return done
     ? '<span class="wrongdone">Sent</span>'
     : '<button type="button" class="wrongbtn" onclick="sayWrong(\'bus\',\''+b.id+'\')">Not a real bus?</button>';
-}
-function wrongSightControl(sid){
-  if (!/^[0-9]{1,18}$/.test(String(sid))) return '';
-  return wrongSet()[wrongKey('sighting', sid)]
-    ? '<span class="wrongdone">Sent</span>'
-    : '<button type="button" class="wrongbtn" onclick="sayWrong(\'sighting\',\''+sid+'\')">Wrong?</button>';
 }
 // Said once per visit, to the console only, naming the migration that is
 // the likely cause, as thanksTrouble() does for salamat.
@@ -6263,9 +6199,8 @@ async function sayWrong(kind, id){
   }
   const t = wrongSet();
   const redraw = function(){
-    if (kind === 'bus') renderBuses();
-    else if (kind === 'tip') renderTipWrong();
-    else drawSightingBoard();
+    if (kind === 'tip') renderTipWrong();
+    else renderBuses();
   };
   ids.forEach(function(m){ t[wrongKey(kind, m)] = 1; });
   saveWronged();
@@ -8175,15 +8110,17 @@ async function pollPositions() {
 // ============================================================
 function escapeHtml(str){const d=document.createElement('div');d.textContent=str;return d.innerHTML;}
 
-// ---- The board can be switched off entirely ---------------------------
-// Sightings are the most complicated thing a first-time rider meets on this
-// page, and the tool is still winning its first regular users. An organizer
-// can park the whole board from admin.html and bring it back when it is
-// ready, with no redeploy.
+// The box where riders posted and read sightings was taken off the page in
+// December 2026: clutter, the maintainer's word. What is left is the glowing
+// stretch renderBuses() draws on the strip for any sighting the database
+// still returns. Nothing in this page posts one now.
+//
+// ---- The glow can be switched off entirely ----------------------------
+// An organizer can park it from admin.html, with no redeploy.
 //
 // Off hides; it does not lock. add_sighting is still open to anyone with the
 // route slug, so a post made by calling it directly would be invisible to
-// riders and would expire on its own — but it still reaches the admin
+// riders and would expire on its own, but it still reaches the admin
 // moderation list. That is said plainly on the admin page rather than left
 // for someone to trip over.
 function sightingsOn(){ return SET.sightings_enabled !== false; }
@@ -8191,7 +8128,7 @@ function sightingsOn(){ return SET.sightings_enabled !== false; }
 let sightTimer = null;
 function applySightingsSetting(){
   const on = sightingsOn();
-  ['sightFold','sightLegend','privSightings'].forEach(function(id){
+  ['sightLegend','privSightings'].forEach(function(id){
     const el = document.getElementById(id);
     if (el) el.classList.toggle('hidden', !on);
   });
@@ -8208,11 +8145,8 @@ function applySightingsSetting(){
 }
 
 // ---- Sightings the strip can place ------------------------------------
-// The composer writes one canonical shape into the same free-text body the
-// board has always stored, and this reads it back. Deliberately not a schema
-// change: no migration, the admin page still shows a readable sentence, and
-// every sighting posted before this existed still renders as the text it is.
-// Anything that fails to parse is simply not placed on the strip.
+// A sighting is one canonical sentence in a free-text body, and this reads it
+// back. Anything that fails to parse is simply not placed on the strip.
 // Two verbs. "at" is a bus seen at a place. "left" (October 2026) is a bus
 // that has just left its terminal, the "umalis na" the operators post, and
 // the strip draws where it probably is by now from the TRAVEL lines; it only
@@ -8242,18 +8176,6 @@ function parseSighting(body){
   }
   return { direction: direction, idx: idx, kind: (m[2].toLowerCase() === 'left' && idx === origin) ? 'left' : 'at', at: at };
 }
-// A post as the board shows it, rebuilt from what parseSighting() read and
-// nothing else: the direction, the place by its name in config.txt (or the
-// terminal it left), and the stated time if there was one.
-function sightingWords(p){
-  let when = '';
-  if (p.at !== null && p.at !== undefined){
-    const hh = Math.floor(p.at / 60), mm = p.at % 60;
-    when = ', ' + fmtHM((hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm);
-  }
-  return (p.direction === 'north' ? '▲ Northbound' : '▼ Southbound') +
-    (p.kind === 'left' ? ' left ' + originName(p.direction) : ' at ' + ((CHECKPOINTS[p.idx] || {}).name || 'a stop')) + when;
-}
 // When the sighting happened, in ms: the stated clock time on the day it was
 // posted, read against the post's own time. The post time stands when there
 // is no stated time, when the stated time is after the post (nobody saw a
@@ -8274,111 +8196,28 @@ function sightingTime(createdMs, atMins){
   if (t > createdMs + 60000 || createdMs - t > SIGHT_BACK_MS) return createdMs;
   return Math.min(t, createdMs);
 }
-// The terminal a direction leaves from, for the composer's "just left" line.
+// The terminal a direction leaves from, for departedSentence().
 function originName(direction){
   if (!CHECKPOINTS.length) return 'the terminal';
   return CHECKPOINTS[direction === 'north' ? 0 : CHECKPOINTS.length - 1].name;
 }
 let SIGHTINGS = [];                          // parsed and placeable, freshest first
-let sightDir = null;
-function pickSightDir(d){
-  sightDir = d;
-  document.getElementById('sightNorth').className = d==='north' ? 'on-north' : '';
-  document.getElementById('sightSouth').className = d==='south' ? 'on-south' : '';
-  const left = document.getElementById('sightLeftOpt');
-  if (left) left.textContent = 'Just left ' + originName(d) + ' (umalis na)';
-}
-// The time field opens at now, and forgets that it was ever changed.
-function resetSightWhen(){
-  const el = document.getElementById('sightWhen');
-  if (!el) return;
-  const d = new Date();
-  el.value = (d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
-  el.removeAttribute('data-set');
-}
-function buildSightingPlaces(){
-  const sel = document.getElementById('sightWhere');
-  resetSightWhen();
-  if (!sel || !sightingsOn()) return;
-  sel.innerHTML = '<option value="">Where did you see it?</option>' +
-    '<option value="__left" id="sightLeftOpt">Just left the terminal (umalis na)</option>' +
-    CHECKPOINTS.map(function(c){ return '<option>'+escapeHtml(c.name)+'</option>'; }).join('');
-}
-function sightError(msg){
-  const el = document.getElementById('sightErr');
-  el.textContent = msg || '';
-  el.classList.toggle('hidden', !msg);
-}
 
 let lastSightingsAt = 0;
 async function pollSightings() {
   if (!sightingsOn() || !shouldPoll(lastSightingsAt)) return;
-  // Low data: the board once a minute, not every 15 seconds.
+  // Low data: once a minute, not every 15 seconds.
   if (lowData() && Date.now() - lastSightingsAt < LOW_SIGHTINGS_MS) return;
   lastSightingsAt = Date.now();
   const res = await rpc('get_sightings', { p_slug: CFG.ROUTE_SLUG });
   if (res.error) return;
-  // Only what parses is kept, and the board below is drawn from the parsed
-  // parts, so text somebody sent is never shown: not the note an older page
-  // could still add after a " · ", and not a post made outside this page.
-  const posts = (res.data||[]).map(function(s){
-    return { p:parseSighting(s.body), created:Date.parse(s.created_at), sid:s.sid };
-  }).filter(function(x){ return x.p; });
-  const n = posts.length;
-  SIGHTINGS = posts.map(function(x){
-    return { direction:x.p.direction, idx:x.p.idx, kind:x.p.kind, ts:sightingTime(x.created, x.p.at) };
-  });
+  // Only what parses is kept, and only its parts, so text somebody sent is
+  // never shown.
+  SIGHTINGS = (res.data||[]).map(function(s){
+    const p = parseSighting(s.body);
+    return p && { direction:p.direction, idx:p.idx, kind:p.kind, ts:sightingTime(Date.parse(s.created_at), p.at) };
+  }).filter(Boolean);
   renderBuses();                             // the strip owns the ghost markers
-  SIGHT_POSTS = posts;
-  drawSightingBoard();
-  // The folded card has to say whether opening it is worth the tap.
-  document.getElementById('sightSummary').textContent = n
-    ? (n===1 ? '1 recent sighting posted' : n+' recent sightings posted')
-    : 'Seen a bus? Post it';
-}
-// The board, from the last poll's posts. Its own function so that "Wrong?"
-// can redraw it at once instead of waiting fifteen seconds for the next poll.
-let SIGHT_POSTS = [];
-function drawSightingBoard(){
-  const list = document.getElementById('sightingsList');
-  if (!list) return;
-  list.innerHTML = SIGHT_POSTS.length
-    ? SIGHT_POSTS.map(function(x){return '<div class="sighting"><span>'+escapeHtml(sightingWords(x.p))+'</span><span class="time">'+timeAgo(x.created)+' ago'+wrongSightControl(x.sid)+'</span></div>';}).join('')
-    : '<div class="hint">No sightings yet today.</div>';
-}
-async function addSighting() {
-  if (WALK) return;   // nothing is posted from a practice run
-  const where=document.getElementById('sightWhere').value;
-  if (!sightDir){ sightError('Pick a direction first.'); return; }
-  if (!where){ sightError('Pick where you saw it.'); return; }
-  sightError('');
-  // A time only when the field was changed from the "now" it opened with.
-  // Ahead of now is refused: nobody saw a bus that has not left. Behind it
-  // is written as stated however far back; the strip stops drawing a
-  // sighting older than a trip by itself, and the board keeps the words.
-  const whenEl = document.getElementById('sightWhen');
-  let when = '';
-  if (whenEl.getAttribute('data-set') && parseHM(whenEl.value) !== null){
-    const stated = parseHM(whenEl.value), nowM = nowMins();
-    if (stated > nowM + 1 && stated - nowM < 12 * 60){ sightError('That time is still ahead of now.'); return; }
-    if (stated !== nowM) when = ', ' + fmtHM(whenEl.value);
-  }
-  const val = (sightDir==='north' ? '▲ Northbound' : '▼ Southbound') +
-              (where === '__left' ? ' left ' + originName(sightDir) : ' at ' + where) + when;
-  const res = await rpc('add_sighting', { p_slug:CFG.ROUTE_SLUG, p_body:val.slice(0,140) });
-  if (res.error){
-    const m = ((res.error.message||'')+'').toLowerCase();
-    sightError(m.indexOf('flood')>=0
-      ? 'The board is getting a lot of posts right now. Try again in a minute.'
-      : 'Could not post. Check your connection and try again.');
-    return;
-  }
-  // Clear the whole composer: leaving a direction and a place selected
-  // invites posting the same sighting twice.
-  document.getElementById('sightWhere').value='';
-  resetSightWhen();
-  pickSightDir(null);
-  pollSightings();
 }
 
 // ============================================================
@@ -11069,11 +10908,6 @@ function renderHours(){
   function humanMins(m){ m=parseInt(m,10)||0; return m>=60 ? (m/60)+(m===60?' hour':' hours') : m+' min'; }
   document.getElementById('busExpiryNote').textContent =
     'Buses show "live" under 45s, then their age; they disappear about '+humanMins(SET.bus_expiry_min)+' after their last update.';
-  // The folded card's summary already asks the question; this line only adds
-  // the mechanics.
-  if (sightingsOn()) document.getElementById('sightingIntro').textContent =
-    (TRAVEL.length ? 'A sighting glows where that bus probably is now.' : 'A sighting glows where the bus was seen.') +
-    ' It stays here for '+humanMins(SET.sighting_expiry_min)+'.';
 }
 function start(){
   document.getElementById('gate').classList.add('hidden');
@@ -11089,7 +10923,7 @@ function start(){
   syncAlbumRow();
   readFollowLink();
   if (!mapReady){
-    initMap(); buildTicks(); buildSightingPlaces(); renderHours();
+    initMap(); buildTicks(); renderHours();
     renderSourceLink(); renderContactLine(); renderAppLine(); renderQrSwitch(); mapReady=true;
     if (!privacyFromLink()) walkFromLink();
     // After a tour asked for in the link has had its chance to start.
@@ -11101,7 +10935,7 @@ function start(){
   setInterval(pollPositions, 6000);
   // The sightings poll is owned by applySightingsSetting, not started here:
   // it has to be able to stop and start again when an organizer flips the
-  // board off or on, which the app notices within a minute.
+  // glow off or on, which the app notices within a minute.
   applySightingsSetting();
   setInterval(renderBuses, 10000);
   setInterval(pollSettings, 60000);

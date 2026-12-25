@@ -2,6 +2,11 @@ package org.communitybustracker.app;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
+import android.webkit.WebView;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -63,7 +68,29 @@ public class BusWatchPlugin extends Plugin {
     }
 
     static void tick() {
-        if (page != null) page.notifyListeners("tick", new JSObject());
+        if (page == null) return;
+        page.keepAwake();
+        page.notifyListeners("tick", new JSObject());
+    }
+
+    // A WebView freezes a page that has been hidden for five minutes: its
+    // requests go out and their answers are never read. Told that it is on
+    // the screen for a moment, once a minute, it starts that count again.
+    // Nothing is drawn; the phone stays locked and dark.
+    private static final long GLIMPSE_EVERY_MS = 55 * 1000L, GLIMPSE_MS = 2000L;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private long glimpsed;
+
+    private void keepAwake() {
+        WebView view = getBridge().getWebView();
+        long now = SystemClock.elapsedRealtime();
+        if (view == null || view.getWindowVisibility() == View.VISIBLE || now - glimpsed < GLIMPSE_EVERY_MS) return;
+        glimpsed = now;
+        view.dispatchWindowVisibilityChanged(View.VISIBLE);
+        handler.postDelayed(() -> {
+            // Unless the rider has opened the app meanwhile.
+            if (view.getWindowVisibility() != View.VISIBLE) view.dispatchWindowVisibilityChanged(View.GONE);
+        }, GLIMPSE_MS);
     }
 
     static void stopped() {

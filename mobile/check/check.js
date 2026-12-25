@@ -97,6 +97,8 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   adb('reverse', 'tcp:' + PORT, 'tcp:' + PORT);
   sh('settings', 'put', 'secure', 'lock_screen_allow_private_notifications', '1');
   sh('settings', 'put', 'secure', 'lock_screen_show_notifications', '1');
+  // The emulator comes with no lock screen at all. This is the plain one.
+  sh('locksettings', 'set-disabled', 'false');
   say('Android ' + sh('getprop', 'ro.build.version.release').trim() + ', ' + sh('date').trim());
   await unlock();
   open();
@@ -108,7 +110,7 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   if (PART === 'trip') { await trip(p); return done(); }
   if (PART === 'reminder') { await reminder(p); return done(); }
   console.log('\n=== the bus alert, on a locked phone ===');
-  const me = stop('Javalera'), far = stop('Amadeo (Highway)'), mid = stop('Balite'), near = stop('Panungyanan');
+  const me = stop('Javalera'), far = stop('Amadeo (Highway)'), mid = stop('Banaybanay'), near = stop('Panungyanan');
   bus = far;
   await p.ev(`setMyStop(${JSON.stringify(me.name)}, ${me.lat}, ${me.lng}); lastPositionsAt = 0; pollPositions()`);
   await sleep(1500);

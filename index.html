@@ -7369,7 +7369,7 @@ function alertCheck(){
   const online = Date.now() - POSITIONS_OK_AT < 90000;
   if (online && alertDue(c.info, ALERT.from)){
     const n = alertRing(c.info, MYSTOP.name, c.riding);
-    appQuiet(function(){ return ln.schedule({ notifications:[{ id:ALERT_NOTE_ID, title:n.title, body:n.body, channelId:ALERT_CHANNEL, extra:{ go:'track' } }] }); });
+    appQuiet(function(){ return ln.schedule({ notifications:[{ id:ALERT_NOTE_ID, title:n.title, body:n.body, channelId:ALERT_CHANNEL, isExactNotification:false, extra:{ go:'track' } }] }); });
     stopAlert();
     return;
   }
@@ -9022,11 +9022,15 @@ async function appSendFile(name, data, title, binary){
 // answered, so a sharer who never looks would silently stop sharing. In
 // the app, a question asked while the page is hidden also goes out as a
 // notification; tapping it opens the app with the question waiting.
+// isExactNotification:false on every one: without it the plugin opens
+// Android's "Alarms & reminders" settings over the app to ask for exact
+// alarms, which none of these need, and posts nothing until the sharer
+// comes back from there.
 const ASK_NOTE_ID=7301;
 function askNotify(title, body){
   const ln=appPlugin('LocalNotifications');
   if (!ln || !document.hidden) return;
-  appQuiet(function(){ return ln.schedule({ notifications:[{ id:ASK_NOTE_ID, title:title, body:body }] }); });
+  appQuiet(function(){ return ln.schedule({ notifications:[{ id:ASK_NOTE_ID, title:title, body:body, isExactNotification:false }] }); });
 }
 function askUnnotify(){
   const ln=appPlugin('LocalNotifications');
@@ -10110,7 +10114,7 @@ async function armRemind(){
     try{ await ln.createChannel({ id:REMIND_CHANNEL, name:'Reminder to share', importance:3, visibility:1, vibration:true }); }catch(e){}
     await ln.schedule({ notifications:list.map(function(x){
       return { id:x.id, title:'Riding today? Share your bus.', body:(x.way === 'north' ? '▲ Northbound' : '▼ Southbound') + '. Tap, then Start once you’re on.',
-               channelId:REMIND_CHANNEL, schedule:{ at:x.at, allowWhileIdle:true }, extra:{ go:'share', way:x.way } };
+               channelId:REMIND_CHANNEL, isExactNotification:false, schedule:{ at:x.at, allowWhileIdle:true }, extra:{ go:'share', way:x.way } };
     }) });
     return true;
   }catch(e){ return false; }

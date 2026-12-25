@@ -17,7 +17,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..'), APK = process.argv[2], OUT = process.argv[3] || 'check-out', PART = process.argv[4] || 'alert';
-const PKG = 'org.communitybustracker.app', PORT = 8080;
+const PKG = 'org.communitybustracker.app', PORT = 8080, DB = 8081;
 fs.mkdirSync(OUT, { recursive: true });
 
 let fail = 0;
@@ -34,7 +34,7 @@ const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileS
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.woff2': 'font/woff2', '.png': 'image/png' };
 const stop = n => { const l = fs.readFileSync(path.join(ROOT, 'config.txt'), 'utf8').split(/\r?\n/).find(x => x.startsWith('STOP') && x.includes(n)); const p = l.split('=')[1].split('|'); return { name: p[0].trim(), lat: +p[1], lng: +p[2] }; };
 let bus = null, asked = [], wrote = [];
-http.createServer((req, res) => {
+const answer = (req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1];
   if (fn) {
     if (fn === 'get_positions') asked.push(Date.now());
@@ -49,10 +49,14 @@ http.createServer((req, res) => {
   const f = path.join(ROOT, u === '/' ? 'index.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   let b = fs.readFileSync(f);
-  if (u === '/config.txt') b = String(b).replace(/^(SUPABASE_URL\s*=).*$/m, '$1 http://127.0.0.1:' + PORT);
+  if (u === '/config.txt') b = String(b).replace(/^(SUPABASE_URL\s*=).*$/m, '$1 http://127.0.0.1:' + DB);
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
   res.end(b);
-}).listen(PORT);
+};
+// The database answers on a port of its own, as the real one is on a site of
+// its own: Capacitor sends only another site's requests through Android, and
+// that is what keeps them going on a locked phone.
+http.createServer(answer).listen(PORT); http.createServer(answer).listen(DB);
 
 // ---- the page inside the app, through the WebView's own debugger --------
 async function page() {
@@ -94,7 +98,7 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
 
 (async () => {
   adb('install', '-r', '-g', APK);
-  adb('reverse', 'tcp:' + PORT, 'tcp:' + PORT);
+  for (const port of [PORT, DB]) adb('reverse', 'tcp:' + port, 'tcp:' + port);
   sh('settings', 'put', 'secure', 'lock_screen_allow_private_notifications', '1');
   sh('settings', 'put', 'secure', 'lock_screen_show_notifications', '1');
   // The emulator comes with no lock screen at all. This is the plain one.

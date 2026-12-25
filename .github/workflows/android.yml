@@ -52,3 +52,60 @@ jobs:
           path: mobile/out/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  # The app on an emulator, with its screen locked: the bus alert and the
+  # reminder to share, which no test of the page can reach. Only by hand (Run
+  # workflow), because it takes about twenty minutes and answers a question
+  # only a change to them asks. It builds the app against this commit's page,
+  # served by the check itself with one made-up bus, so it touches neither the
+  # live site nor the database. mobile/check/check.js.
+  locked:
+    name: On a locked phone (emulator)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Point this build at the check, not the live site
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          node -e "
+            const fs = require('fs'), f = 'capacitor.config.json', c = JSON.parse(fs.readFileSync(f));
+            c.server.url = 'http://127.0.0.1:8080'; c.server.cleartext = true;
+            fs.writeFileSync(f, JSON.stringify(c));"
+          sed -i 's/android:allowBackup="false"/android:allowBackup="false" android:usesCleartextTraffic="true"/' \
+            android/app/src/main/AndroidManifest.xml
+      - name: Build
+        working-directory: mobile
+        run: npm ci && npx cap sync android && cd android && ./gradlew --no-daemon assembleDebug
+      - name: Start an emulator
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME"; TOOLS="$SDK/cmdline-tools/latest/bin"; IMG="system-images;android-35;google_apis;x86_64"
+          (yes || true) | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMG" > /dev/null
+          echo no | "$TOOLS/avdmanager" create avd -n phone -d pixel_6 -k "$IMG"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          nohup "$SDK/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 -timezone Asia/Manila > emulator.log 2>&1 &
+          "$SDK/platform-tools/adb" wait-for-device
+          timeout 300 sh -c "until [ \"\$($SDK/platform-tools/adb shell getprop sys.boot_completed | tr -d '\\r')\" = 1 ]; do sleep 2; done"
+      - name: Lock it
+        run: node mobile/check/check.js mobile/android/app/build/outputs/apk/debug/app-debug.apk check-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: locked-phone-check
+          path: |
+            check-out/
+            emulator.log
+          retention-days: 14

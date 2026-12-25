@@ -698,21 +698,21 @@
      before a trip and above Stop during one, so a sharer can always see
      whether it is on and turn it off. Written as a label round its checkbox
      in both places, never an id, like the buzz. */
-  .qrswitch{
+  .qrswitch, .remsw{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
     margin:12px 0 2px; font-size:var(--fs-small); font-weight:800; color:var(--ink); cursor:pointer;
   }
-  .qrswitch input{
+  .qrswitch input, .remsw input{
     -webkit-appearance:none; appearance:none; flex:0 0 auto; position:relative; margin:0;
     width:40px; height:24px; border-radius:999px; background:var(--line); cursor:pointer;
     transition:background-color var(--dur-2) var(--ease);
   }
-  .qrswitch input::after{
+  .qrswitch input::after, .remsw input::after{
     content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
     background:#fff; box-shadow:var(--sh-2); transition:left var(--dur-2) var(--ease);
   }
-  .qrswitch input:checked{background:var(--live);}
-  .qrswitch input:checked::after{left:19px;}
+  .qrswitch input:checked, .remsw input:checked{background:var(--live);}
+  .qrswitch input:checked::after, .remsw input:checked::after{left:19px;}
   #onbusActive .qrswitch{margin:0 0 12px;}
   /* The code itself, black on white whatever the theme: a scanner needs the
      contrast, and a payment app reads it off a saved picture. */
@@ -1400,6 +1400,30 @@
     border-radius:50%; background:var(--gold-soft); color:var(--gold-deep);}
   .albumrow .ico .gi{width:21px; height:21px;}
   .albumrow .lbl{flex:1; min-width:0; font-size:var(--fs-body); font-weight:800;}
+  .albumrow .lbl small{display:block; margin-top:2px; font-size:var(--fs-label); font-weight:600; color:var(--muted);}
+  .albumrow .lbl small:empty{display:none;}
+  :root.trip-on #remindRow{display:none;}
+  /* The reminder's window: seven round days, then a time for each way with
+     the sharing tab's own switch (.remsw, beside .qrswitch above). */
+  .remdays{display:flex; justify-content:space-between; gap:4px; margin:14px 0 6px;}
+  .remday{
+    flex:1 1 0; min-width:0; max-width:var(--tap); height:var(--tap); padding:0; border-radius:999px; cursor:pointer;
+    border:1.5px solid var(--line); background:var(--surface); color:var(--muted);
+    font-family:inherit; font-size:var(--fs-small); font-weight:800;
+  }
+  .remday.on{background:var(--maroon); border-color:var(--maroon); color:#fff;}
+  .remrow{display:flex; align-items:center; gap:14px; padding:8px 0; border-top:1px solid var(--line);}
+  .remrow:first-of-type{border-top:0;}
+  .remrow .remsw{flex:1; margin:0; min-height:var(--tap); flex-direction:row-reverse; justify-content:flex-end;}
+  .remrow .remtime[type=time]{
+    flex:0 0 auto; width:128px; min-height:var(--tap); padding:8px 10px; border-radius:var(--r-m);
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
+    font-family:inherit; font-size:var(--fs-body); font-weight:700;
+  }
+  .remrow .remtime:disabled{opacity:.45;}
+  /* The browser's own clock mark, black in the dark theme: a tap anywhere on
+     the time opens Android's picker. */
+  .remrow .remtime::-webkit-calendar-picker-indicator{display:none;}
   .albumrow .chev{flex:0 0 auto; display:flex; color:var(--muted);}
   .albumrow .chev .gi{width:18px; height:18px;}
   .modal-card.album{max-width:420px;}
@@ -2020,6 +2044,7 @@
          curved rabbit-ear mirrors are what make it a provincial bus rather
          than the bus symbol every map app uses. -->
     <symbol id="i-part" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.4l8.3 4.8v9.6L12 21.6l-8.3-4.8V7.2zM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4z" fill="#cfd5db" stroke="#5f6870" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.6 8.4L12 5.3" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
     <symbol id="i-coach" viewBox="0 0 24 24"><path d="M5.4 4.75C3.1 3.7 1.55 5.25 1.65 8.2H2.95C2.9 6.35 3.65 5.55 4.85 6.05Z"/><path d="M18.6 4.75C20.9 3.7 22.45 5.25 22.35 8.2H21.05C21.1 6.35 20.35 5.55 19.15 6.05Z"/><rect x="1.3" y="7.9" width="2" height="3.3" rx=".8"/><rect x="20.7" y="7.9" width="2" height="3.3" rx=".8"/><rect x="6.4" y="17" width="3.6" height="3.8" rx="1.1"/><rect x="14" y="17" width="3.6" height="3.8" rx="1.1"/><path fill-rule="evenodd" d="M7.6 2.6h8.8q3 0 3 3v10q0 3 -3 3h-8.8q-3 0 -3 -3v-10q0 -3 3 -3zM7.3 4.1h9.4q0.7 0 0.7 0.7v0.5q0 0.7 -0.7 0.7h-9.4q-0.7 0 -0.7 -0.7v-0.5q0 -0.7 0.7 -0.7zM7.6 7.1h8.8q1.3 0 1.3 1.3v3q0 1.3 -1.3 1.3h-8.8q-1.3 0 -1.3 -1.3v-3q0 -1.3 1.3 -1.3zM7.3 14.1h1.4q0.7 0 0.7 0.7v0.1q0 0.7 -0.7 0.7h-1.4q-0.7 0 -0.7 -0.7v-0.1q0 -0.7 0.7 -0.7zM15.3 14.1h1.4q0.7 0 0.7 0.7v0.1q0 0.7 -0.7 0.7h-1.4q-0.7 0 -0.7 -0.7v-0.1q0 -0.7 0.7 -0.7z"/></symbol>
   </defs>
 </svg>
@@ -2074,7 +2099,7 @@
 
       <h4>Why you can trust this</h4>
       <p>This is a free community tool with no ads, nothing to sell, and no analytics beyond the single live count above — no profiles, no cookies, no third-party trackers. There is no business model that needs your data. There is simply nothing collected worth stealing. What is sent travels encrypted, over HTTPS.</p>
-      <p>Eight small things are remembered on your own device, and nowhere else: whether this phone has been shown around yet, by the guide or the tour (so the dot on the guide button and the “New here?” note stop showing), your light or dark theme choice, the stop you saved, or one for each direction, if you saved any, the tickets you chose to keep, if you kept any, your bus, if you have shared or finished a tour, the trip you are sharing, while you share it, your tip QR or number, while “Accept tips?” is on, and whether you turned Low data on or off. All eight stay in your browser or the app and are not linked to anything; the QR goes only with your bus's position, as above, and the rest are never sent anywhere. The Android app keeps a ninth: the key or PIN you entered to share, so you need not type it every trip. It goes to our server only to check it when you share, as it does in a browser, and it is deleted when it stops working.</p>
+      <p>Eight small things are remembered on your own device, and nowhere else: whether this phone has been shown around yet, by the guide or the tour (so the dot on the guide button and the “New here?” note stop showing), your light or dark theme choice, the stop you saved, or one for each direction, if you saved any, the tickets you chose to keep, if you kept any, your bus, if you have shared or finished a tour, the trip you are sharing, while you share it, your tip QR or number, while “Accept tips?” is on, and whether you turned Low data on or off. All eight stay in your browser or the app and are not linked to anything; the QR goes only with your bus's position, as above, and the rest are never sent anywhere. The Android app keeps two more. The ninth is the key or PIN you entered to share, so you need not type it every trip. It goes to our server only to check it when you share, as it does in a browser, and it is deleted when it stops working. The tenth is your reminder to share, if you set one: the days and the times you picked, never sent anywhere, and deleted when you turn it off. Your phone's own alarm shows it; the app learns nothing about when you ride.</p>
       <p>Your bus is the coach your trips decorate in My tickets, and it is <b>totals and choices, never a diary</b>: how many trips you shared, how many of them were first on the map, end to end, before 5 AM or after dark, which directions, which places on the route, whether you finished each tour, your time on the map and the salamat you received in all, and how many weeks in a row you have shared, with the week of your last trip to count it from; and the spare parts it has (the app's own points, drawn as a nut: never bought with money, never sent), what they got, which paint and accessories it wears, whether you show it to riders, and, for the cap of three earning trips a day, the day of your last one. Totals, never a list: no clock times and no bus numbers, so it can say how much you have shared and the last day you did, but never a timetable of when you worked. The trip you are sharing is kept so that a page that reloads or closes mid-trip can carry on with the same bus, or still give you its ticket: when it started, roughly where it began and last was on the route, and the trip's random ID. It is deleted the moment the trip ends, or, if the page closed mid-trip, the next time the page opens.</p>
       <p><b>Showing your bus to riders</b> is off unless you switch it on, in My tickets or when the app first asks, once there is something on your bus to show. While it is on and you share, riders who tap your bus see it as you dressed it. The honest cost: they will be able to tell it is yours from one trip to the next. The code that carries it is letters from the app's own lists, never words or colours of anyone's choosing, and it is deleted with the trip, like the position.</p>
       <p><b>A backup</b>, from Your progress in My tickets, is a small file of your kept tickets and your bus, made on this phone and handed to you to keep wherever you like. The app never sends it anywhere. Restore reads one back.</p>
@@ -2266,6 +2291,29 @@
       <img alt="This ticket as a picture: the route, the places, the stamps, and the tracker's address.">
       <a class="tkt-close hidden" id="tktPicSave">Save the picture</a>
       <p class="tkt-pichint hidden" id="tktPicHint">Press and hold the picture to save it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- The reminder to share, in the Android app: the days, and a time for
+     each direction. Filled by openRemind(). -->
+<div class="modal hidden" id="remindModal" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
+  <div class="modal-card">
+    <h3 id="remindTitle"><svg class="gi" aria-hidden="true"><use href="#i-bell"/></svg>Remind me to share</h3>
+    <div class="remdays" id="remindDays" role="group" aria-label="Days"></div>
+    <div class="remrow">
+      <label class="remsw"><span>▲ Northbound</span><input type="checkbox" id="remindNorthOn" onchange="syncRemind()"></label>
+      <input type="time" class="remtime" id="remindNorth" aria-label="Northbound, what time">
+    </div>
+    <div class="remrow">
+      <label class="remsw"><span>▼ Southbound</span><input type="checkbox" id="remindSouthOn" onchange="syncRemind()"></label>
+      <input type="time" class="remtime" id="remindSouth" aria-label="Southbound, what time">
+    </div>
+    <div class="fielderr" id="remindErr" role="status"></div>
+    <div class="modal-actions">
+      <button type="button" class="big btn-primary" onclick="saveRemind()">Save</button>
+      <button type="button" class="big btn-ghost" id="remindOff" onclick="dropRemind()">Turn off</button>
+      <button type="button" class="big btn-ghost" id="remindClose" onclick="closeModal('remindModal')">Cancel</button>
     </div>
   </div>
 </div>
@@ -2607,6 +2655,14 @@
     <button type="button" class="card albumrow hidden" id="albumRow" onclick="openAlbum()">
       <span class="ico" aria-hidden="true"><svg class="gi"><use href="#i-tkt"/></svg></span>
       <span class="lbl">My tickets</span>
+      <span class="chev" aria-hidden="true"><svg class="gi"><use href="#i-chev"/></svg></span>
+    </button>
+    <!-- The reminder to share: in the Android app only, because a browser
+         cannot remind anybody of anything once it is closed. Its name, and
+         when it is set for. Away during a trip (.trip-on). -->
+    <button type="button" class="card albumrow hidden" id="remindRow" onclick="openRemind()">
+      <span class="ico" aria-hidden="true"><svg class="gi"><use href="#i-bell"/></svg></span>
+      <span class="lbl">Remind me to share<small id="remindWhen"></small></span>
       <span class="chev" aria-hidden="true"><svg class="gi"><use href="#i-chev"/></svg></span>
     </button>
   </div>
@@ -7056,6 +7112,63 @@ function alertRing(info, stop, riding){
 }
 // ---- END BUS ALERT -----------------------------------------------------
 
+// ---- THE REMINDER (unit tested) ----------------------------------------
+// "Riding today? Share your bus." (December 2026), on the days and at the
+// times a sharer picks, in the Android app. Nothing used to bring a sharer
+// back: whoever shared once had to think of it again on the next ride, and
+// an empty map is what everyone else sees when they do not.
+//
+// Picked by them and never by the app, which learns no habits: the days and
+// the times are kept on this phone as wt-remind and handed to Android's own
+// alarms, and nothing is sent. Each is set as single reminders for the two
+// weeks ahead, set again whenever the app opens, so one that is ignored for
+// two weeks goes quiet by itself instead of nagging for ever.
+//
+// days are 0 Sunday to 6 Saturday; north and south are "HH:MM" or "".
+const REMIND_AHEAD = 14, REMIND_ID = 7400, REMIND_TRIP_MS = 3 * 3600 * 1000;
+const REMIND_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function remindClean(o){
+  if (!o || typeof o !== 'object' || !Array.isArray(o.days)) return null;
+  const time = function(t){ return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : ''; };
+  const days = [0, 1, 2, 3, 4, 5, 6].filter(function(d){ return o.days.indexOf(d) >= 0; });
+  const r = { days:days, north:time(o.north), south:time(o.south) };
+  return days.length && (r.north || r.south) ? r : null;
+}
+// The next two weeks of them, each with an id of its own and the way it is
+// for. While a bus is being shared, none for the next three hours: a sharer
+// needs no telling, and a phone buzzing "Share your bus" at one is nagging.
+function remindTimes(r, now, sharingNow){
+  const out = [];
+  if (!r) return out;
+  const from = now + (sharingNow ? REMIND_TRIP_MS : 0);
+  for (let i = 0; i < REMIND_AHEAD; i++){
+    ['north', 'south'].forEach(function(way, k){
+      if (!r[way]) return;
+      const at = new Date(now), p = r[way].split(':');
+      at.setDate(at.getDate() + i);
+      at.setHours(+p[0], +p[1], 0, 0);
+      if (r.days.indexOf(at.getDay()) < 0 || at.getTime() <= from) return;
+      out.push({ id:REMIND_ID + i * 2 + k, at:at, way:way });
+    });
+  }
+  return out;
+}
+function remindIds(){ const a = []; for (let i = 0; i < REMIND_AHEAD * 2; i++) a.push({ id:REMIND_ID + i }); return a; }
+// "Mon to Fri", "Every day", "Tue, Thu, Sat": Monday first, as a week is
+// lived.
+function remindDaysWords(days){
+  const wk = [1, 2, 3, 4, 5, 6, 0].filter(function(d){ return days.indexOf(d) >= 0; });
+  if (wk.length === 7) return 'Every day';
+  const at = function(d){ return d === 0 ? 7 : d; };
+  if (wk.length > 2 && at(wk[wk.length-1]) - at(wk[0]) === wk.length - 1) return REMIND_DAYS[wk[0]] + ' to ' + REMIND_DAYS[wk[wk.length-1]];
+  return wk.map(function(d){ return REMIND_DAYS[d]; }).join(', ');
+}
+function remindWords(r, fmt){
+  if (!r) return '';
+  return remindDaysWords(r.days) + (r.north ? ' · ▲ ' + fmt(r.north) : '') + (r.south ? ' · ▼ ' + fmt(r.south) : '');
+}
+// ---- END REMINDER ------------------------------------------------------
+
 // ---- My stop: storage, the picker, and the marks on the map -----------
 // The saved stop is the THIRD thing this app keeps between visits, after the
 // guide-seen dot and the theme choice; the kept tickets are the fourth, your
@@ -8941,7 +9054,10 @@ document.addEventListener('visibilitychange', function(){
   if (!ln || !ln.addListener) return;
   appQuiet(function(){ return ln.addListener('localNotificationActionPerformed', function(e){
     const x = e && e.notification && e.notification.extra;
-    if (x && (x.go === 'track' || x.go === 'share') && !WALK) switchTab(x.go);
+    if (!x || (x.go !== 'track' && x.go !== 'share') || WALK) return;
+    switchTab(x.go);
+    // The reminder is for one way, so that much is picked already.
+    if ((x.way === 'north' || x.way === 'south') && !sharing) pickDir(x.way);
   }); });
 })();
 // The Android back button, through Capacitor's App plugin. With the plugin
@@ -8958,6 +9074,7 @@ const BACK_CLOSES = {
   albumModal: function(){ closeModal('albumModal'); },
   busNewModal: function(){ closeModal('busNewModal'); },
   tripModal: function(){ closeModal('tripModal'); },
+  remindModal: function(){ closeModal('remindModal'); },
   stopModal: function(){ closeModal('stopModal'); },
   dupModal: function(){ dupCancel(); },
   gate: function(){ closeModal('gate'); switchTab('track'); }
@@ -9525,6 +9642,7 @@ function beginWatch(firstCoords){
     gpsLost(msg);
   });
   hbTimer=setInterval(tripHeartbeat, 21000);
+  if (loadRemind()) armRemind();   // none while this trip is on
 }
 
 // Best-effort: remove this bus the moment the sharer closes/hides the tab.
@@ -9570,6 +9688,7 @@ async function stopSharing(opts){
   BUSES.forEach(function(b){ if (b.self && b.pub_id) GONE[b.pub_id] = 1; });
   BUSES = BUSES.filter(function(b){ return !b.self; });
   setShareUI('off','Not sharing');
+  if (loadRemind()) armRemind();
   // Every end gets its ticket, not only Stop: GPS giving up, a key changed
   // or open sharing switched off mid-trip, the end-of-line question left
   // unanswered. A sharer who kept a bus on the map earned it however the trip
@@ -9966,6 +10085,85 @@ function syncAlbumRow(){
   const row = document.getElementById('albumRow');
   if (!row) return;
   row.classList.remove('hidden');
+}
+// The reminder's other half: the row, its window, and Android's alarms (the
+// REMINDER block has the rest). In the app only.
+const REMIND_CHANNEL = 'remind';
+function loadRemind(){
+  try{ return remindClean(JSON.parse(localStorage.getItem('wt-remind') || 'null')); }catch(e){ return null; }
+}
+function syncRemindRow(){
+  const row = document.getElementById('remindRow');
+  if (!row) return;
+  row.classList.toggle('hidden', !inApp() || !appPlugin('LocalNotifications'));
+  document.getElementById('remindWhen').textContent = remindWords(loadRemind(), fmtHM);
+}
+// Set the two weeks ahead, over whatever was set before. Called when the
+// app opens, when the reminder changes, and as a trip starts and ends.
+async function armRemind(){
+  const ln = appPlugin('LocalNotifications');
+  if (!ln) return false;
+  try{
+    await ln.cancel({ notifications:remindIds() });
+    const r = loadRemind(), list = remindTimes(r, Date.now(), sharing);
+    if (!list.length) return true;
+    try{ await ln.createChannel({ id:REMIND_CHANNEL, name:'Reminder to share', importance:3, visibility:1, vibration:true }); }catch(e){}
+    await ln.schedule({ notifications:list.map(function(x){
+      return { id:x.id, title:'Riding today? Share your bus.', body:(x.way === 'north' ? '▲ Northbound' : '▼ Southbound') + '. Tap, then Start once you’re on.',
+               channelId:REMIND_CHANNEL, schedule:{ at:x.at, allowWhileIdle:true }, extra:{ go:'share', way:x.way } };
+    }) });
+    return true;
+  }catch(e){ return false; }
+}
+let REMIND_PICK = [];
+function openRemind(){
+  if (WALK) return;
+  const r = loadRemind();
+  REMIND_PICK = r ? r.days.slice() : [1, 2, 3, 4, 5];
+  document.getElementById('remindNorth').value = (r && r.north) || '05:30';
+  document.getElementById('remindSouth').value = (r && r.south) || '17:30';
+  document.getElementById('remindNorthOn').checked = r ? !!r.north : true;
+  document.getElementById('remindSouthOn').checked = !!(r && r.south);
+  document.getElementById('remindOff').classList.toggle('hidden', !r);
+  document.getElementById('remindErr').textContent = '';
+  syncRemind();
+  openModal('remindModal');
+}
+function pickRemindDay(d){
+  const at = REMIND_PICK.indexOf(d);
+  if (at >= 0) REMIND_PICK.splice(at, 1); else REMIND_PICK.push(d);
+  syncRemind();
+}
+function syncRemind(){
+  document.getElementById('remindDays').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function(d){
+    const on = REMIND_PICK.indexOf(d) >= 0;
+    return '<button type="button" class="remday' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + REMIND_DAYS[d] +
+      '" onclick="pickRemindDay(' + d + ')">' + REMIND_DAYS[d].charAt(0) + '</button>';
+  }).join('');
+  ['North', 'South'].forEach(function(w){
+    document.getElementById('remind' + w).disabled = !document.getElementById('remind' + w + 'On').checked;
+  });
+}
+async function saveRemind(){
+  const val = function(w){ return document.getElementById('remind' + w + 'On').checked ? document.getElementById('remind' + w).value : ''; };
+  const r = remindClean({ days:REMIND_PICK, north:val('North'), south:val('South') }), err = document.getElementById('remindErr');
+  if (!r){ err.textContent = REMIND_PICK.length ? 'Pick a time.' : 'Pick a day.'; return; }
+  const ln = appPlugin('LocalNotifications');
+  let ok = false;
+  try{ const p = await ln.requestPermissions(); ok = !!p && p.display === 'granted'; }catch(e){}
+  if (!ok){ err.textContent = 'Allow notifications for this app first.'; return; }
+  try{ localStorage.setItem('wt-remind', JSON.stringify(r)); }catch(e){}
+  if (!await armRemind()){ err.textContent = 'Couldn’t set it. Try again.'; return; }
+  syncRemindRow();
+  closeModal('remindModal');
+  showToast('Reminder set.');
+}
+async function dropRemind(){
+  try{ localStorage.removeItem('wt-remind'); }catch(e){}
+  await armRemind();
+  syncRemindRow();
+  closeModal('remindModal');
+  showToast('Reminder off.');
 }
 function openAlbum(){
   ALB_SHOW = 24; ALB_CLEAR_ARMED = false; ALB_BUY_ARMED = ''; BK_ARMED = false;
@@ -11410,7 +11608,7 @@ function start(){
   readFollowLink();
   if (!mapReady){
     initMap(); buildTicks(); buildSightingPlaces(); renderHours();
-    renderSourceLink(); renderContactLine(); renderAppLine(); renderQrSwitch(); mapReady=true;
+    renderSourceLink(); renderContactLine(); renderAppLine(); renderQrSwitch(); syncRemindRow(); if (loadRemind()) armRemind(); mapReady=true;
     if (!privacyFromLink()) walkFromLink();
     // After a tour asked for in the link has had its chance to start.
     setTimeout(recoverTrip, 600);

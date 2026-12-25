@@ -523,9 +523,10 @@ type and everyone can read is user-generated content on Google Play, which
 then wants posting rules, a Report button and someone answering reports;
 `test-strip.js` fails if a typing box or the sent text comes back.
 
-**The app keeps exactly eight things between visits**, and the Android app a
-ninth (the share key, so a sharer is not asked for the PIN every trip after
-Android closes the app; never in a browser, which may be shared), all on the
+**The app keeps exactly eight things between visits**, and the Android app two
+more (the share key, so a sharer is not asked for the PIN every trip after
+Android closes the app, and the reminder to share, `wt-remind`: days and
+times the sharer picked; neither ever in a browser), all on the
 device and all named in the privacy panel: whether this phone has been shown around (the
 guide or the tour), the light/dark/system theme choice, the reader's saved stop, the tickets a
 sharer chose to keep, your bus (its counts, its parts and what it wears),
@@ -663,6 +664,12 @@ ALERT block, `alertCheck()`), so the stop still never leaves the phone and
 nothing new is sent or stored. It replaces "Buzz once" on the card where the
 plugin exists, never speaks of minutes, and says so whenever it stops short
 of ringing. `docs/ARCHITECTURE.md`, "The bus alert"; `test-boot.js` section 20.
+**The reminder to share** (December 2026) is the page's, through the
+notifications plugin: single alarms for two weeks ahead, set again whenever
+the app opens and as a trip starts and ends (`armRemind()`), never while
+sharing. The sharer picks the days and times; working them out from trips
+would be a timetable of a person, and is refused. A tap opens the sharing tab
+and starts nothing. `test-boot.js` section 21.
 **It goes out through Google Play** (October 2026). Play keeps the app's
 signing key and the repository's secrets hold only the upload key, which
 `android-release.yml`, run by hand, checks before it builds the bundle; no

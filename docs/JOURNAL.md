@@ -25,6 +25,20 @@ community and in the database, nowhere else. Refer to "the current share key".
 
 ---
 
+## 2026-12-25: A reminder to share
+
+The third, and the one that goes at the real problem: buses only show when
+somebody thinks of sharing. In the Android app a sharer can now pick their
+days and times and be nudged. It asks and does not guess, because working out
+when someone rides is the record this project promises not to keep.
+
+It needs no new release to start working, since the app already carries what
+it uses, but until the next one a restarted phone forgets the reminder until
+the app is opened. **Not yet checked:** how late Android delivers it on the
+phones riders here carry.
+
+---
+
 ## 2026-12-25: An alert on a locked phone
 
 The second of the three. "Buzz once" only ever worked with the page on the

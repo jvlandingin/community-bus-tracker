@@ -37,7 +37,7 @@ in `index.html`, under the suites, like everything else.
 | Plugin | Why |
 | --- | --- |
 | `@capacitor-community/background-geolocation` | The foreground service that keeps GPS alive with the screen off. |
-| `@capacitor/local-notifications` | Two jobs. It asks for Android 13's notification permission, without which the sharing notification is hidden. And it turns a trip question asked while the app is in the background (wrong direction, still on the bus, trip finished) into a notification, because the wrong-direction one takes the bus off the map until it is answered. |
+| `@capacitor/local-notifications` | Four jobs. It rings the bus alert, and it holds the reminder to share, as alarms for the two weeks ahead (`armRemind()` in the page). It asks for Android 13's notification permission, without which the sharing notification is hidden. And it turns a trip question asked while the app is in the background (wrong direction, still on the bus, trip finished) into a notification, because the wrong-direction one takes the bus off the map until it is answered. |
 | `@capacitor/app` | The back button. Without it, Android 11 and older closed the app on back, which stopped a trip, and back never closed a pop-up. `appBack()` in the page closes what is open, one layer at a time, and otherwise puts the app in the background. |
 | `@capacitor/filesystem` and `@capacitor/share` | A backup, a link to a bus, the tracker's own link (Send the tracker), a ticket's picture (Send a picture) and a tip QR a rider saves (Save the QR) go to the phone's share sheet. A WebView has no `navigator.share`, and it drops a download without a word, so a backup "saved to your downloads" was never saved. `appSendFile()` writes the backup, or the picture as base64, to the app's cache and shares the file. |
 
@@ -160,7 +160,8 @@ bundle explorer offers a signed universal APK carrying Play's own signature.
   asks a privacy policy to name the app or the developer as the listing does.
 - **Permissions:** fine and coarse location, foreground services of type
   location and of type data sync, notifications, vibrate, internet and wake
-  lock. No background
+  lock, and running once after a restart, which sets a sharer's own reminders
+  again. No background
   location: the service starts only from a tap on "Start sharing my
   location" with the app on screen. The line under it that said the bus
   shows on the public map until Stop went in October 2026, at the
@@ -324,7 +325,10 @@ goes to volunteers, do one real trip and check:
    goes. Try it past ten minutes, on mobile data, and on a Xiaomi, Oppo or
    Vivo, whose battery savers are the likeliest to stop it. Note the battery
    used over an hour's wait.
-9. Save a backup from My tickets, and send a link to a bus: both open the
+9. Set a reminder to share for ten minutes ahead, close the app and lock the
+   phone: it comes, and a tap opens the sharing tab. Again after restarting
+   the phone without opening the app.
+10. Save a backup from My tickets, and send a link to a bus: both open the
    phone's share sheet.
 
 Some phone makers (Xiaomi, Oppo, Vivo, Huawei, common on this route) kill

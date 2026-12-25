@@ -77,10 +77,11 @@
          Android counts as foreground use for as long as the notification
          stays up.
 
-         The notifications plugin also asks for these. This app only posts
-         a notification at the moment a trip question is asked, never on a
-         schedule and never after a reboot, so a sharer installing it is not
-         asked to grant them. -->
+         The notifications plugin also asks for exact alarms, which a sharer
+         would have to grant in Android's settings. The reminder to share
+         does well enough with ordinary ones, a few minutes late at worst on
+         most phones, so that is taken out. Its other one, to run once after
+         the phone restarts, stays since the reminder: Android forgets every
+         alarm at a restart, and the plugin sets them again. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
 </manifest>

@@ -29,7 +29,8 @@ company's name or initials, for the same reason.
   anytime, or save the stop you get off at and sharing stops there by itself.
   In a browser the screen has to stay on; the Android app in `mobile/` keeps
   sharing with it locked. The trip's first window says both, with a picture
-  each, for a sharer's first few trips.
+  each, for a sharer's first few trips. The app can also remind a sharer to
+  share, on the days and at the times they pick.
 - **Your own stop:** save the stop you wait at and the card under the map
   draws the next bus coming down the road to your stop, with a post for every
   stop still between them, or on board your stop coming up to the windscreen —

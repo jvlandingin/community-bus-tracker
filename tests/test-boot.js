@@ -1011,8 +1011,8 @@ function run(page, include, label, configText, setup) {
   const appSrc = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
   const keys = [...new Set([...appSrc.matchAll(/localStorage\.(?:setItem|removeItem)\(\s*'([^']+)'/g)]
     .map(m => m[1]))].sort();
-  check(keys.join(',') === 'wt-bus,wt-guide-seen,wt-key,wt-lowdata,wt-mystop,wt-qr,wt-theme,wt-tickets,wt-trip',
-    'the app keeps exactly the eight things the privacy panel names, and the Android app\'s ninth', keys.join(',') || 'none');
+  check(keys.join(',') === 'wt-bus,wt-guide-seen,wt-key,wt-lowdata,wt-mystop,wt-qr,wt-remind,wt-theme,wt-tickets,wt-trip',
+    'the app keeps exactly the eight things the privacy panel names, and the Android app\'s ninth and tenth', keys.join(',') || 'none');
   // supabase-js sends a request only when something asks for its answer, so
   // an rpc() nobody awaits or .then()s never leaves the phone. The wrong-way
   // pause's clear_bus_position was one, and had never gone out.
@@ -1021,9 +1021,11 @@ function run(page, include, label, configText, setup) {
   const panel = ok.d.getElementById('privModal').textContent.replace(/\s+/g, ' ');
   check(/Eight small things are remembered on your own device/.test(panel),
     'and the panel counts them out loud, so a ninth cannot slip in quietly');
-  check(/The Android app keeps a ninth: the key or PIN you entered to share/.test(panel) &&
+  check(/The Android app keeps two more\. The ninth is the key or PIN you entered to share/.test(panel) &&
         /deleted when it stops working/.test(panel),
     'the ninth, the app\'s remembered key, is named too, with when it goes');
+  check(/The tenth is your reminder to share, if you set one: the days and the times you picked, never sent anywhere, and deleted when you turn it off/.test(panel),
+    'and the tenth, the reminder: days and times, never sent, gone when turned off');
   check(/whether you turned Low data on or off/.test(panel) && /Low data<\/b>, at the foot of the map, is a choice this phone remembers and sends nowhere/.test(appSrc),
     'and Low data, as a choice remembered on the phone and sent nowhere');
   // The tip QR (sql/16-tips.sql): the seventh, kept only while the switch is
@@ -1624,6 +1626,80 @@ function run(page, include, label, configText, setup) {
     check(!/latitude|supabase|https?:/i.test(plug + svc), 'and it knows no place, no stop and no server');
   }
 
+
+  console.log('\n=== 21. the reminder to share, in the app ===');
+  {
+    // The sums and the words, as shipped.
+    const src = appSrc.slice(appSrc.indexOf('// ---- THE REMINDER (unit tested)'), appSrc.indexOf('// ---- END REMINDER'));
+    const R = {};
+    new Function('R', src + 'R.clean=remindClean;R.times=remindTimes;R.words=remindWords;R.days=remindDaysWords;R.ids=remindIds;')(R);
+    const J = JSON.stringify;
+    check([null, 'x', {}, { days: [1] }, { days: [], north: '05:30' }, { days: [9], north: '05:30' }, { days: [1], north: '25:00' }, { days: [1], north: '5:30' }].every(o => R.clean(o) === null),
+      'a day and a time, or it is no reminder');
+    check(J(R.clean({ days: [5, 1, 1, 3], north: '05:30', south: 'x', extra: 1 })) === J({ days: [1, 3, 5], north: '05:30', south: '' }), 'and nothing else is kept');
+    const fri = new Date(2026, 11, 25, 5, 0).getTime(), r = R.clean({ days: [1, 2, 3, 4, 5], north: '05:30', south: '17:30' });
+    const list = R.times(r, fri, false);
+    check(list.length === 20 && list.every(x => x.at.getTime() > fri && r.days.includes(x.at.getDay())), 'two weeks of weekdays, both ways', list.length + ' set');
+    check(new Set(list.map(x => x.id)).size === list.length && list.every(x => R.ids().some(i => i.id === x.id)), 'each has an id of its own, one that is cancelled before the next setting');
+    check(list[0].way === 'north' && list[0].at.getHours() === 5 && list[0].at.getMinutes() === 30 && list[0].at.getDate() === 25, 'today\'s, still to come, is the first', String(list[0].at));
+    check(R.times(r, new Date(2026, 11, 25, 5, 30).getTime(), false)[0].way === 'south', 'one whose minute has come is not set again');
+    check(R.times(r, fri, true)[0].way === 'south', 'none for the next three hours while a bus is being shared');
+    check(R.days([1, 2, 3, 4, 5]) === 'Mon to Fri' && R.days([0, 6]) === 'Sat, Sun' && R.days([0, 1, 2, 3, 4, 5, 6]) === 'Every day' && R.days([2, 4, 6]) === 'Tue, Thu, Sat' && R.days([5, 6, 0]) === 'Fri to Sun',
+      'the days read as people say them');
+
+    check(ok.d.getElementById('remindRow').classList.contains('hidden'), 'a browser, which cannot remind anybody, is never offered it');
+    const ln = { set: [], cancelled: 0, on: {}, display: 'granted', channels: [] };
+    const setup = kept => window => {
+      if (kept) window.localStorage.setItem('wt-remind', kept);
+      window.Capacitor = { isNativePlatform: () => true, Plugins: {
+        BackgroundGeolocation: { addWatcher(){ return 'w1'; }, removeWatcher(){ return Promise.resolve(); } },
+        LocalNotifications: {
+          requestPermissions(){ return Promise.resolve({ display: ln.display }); }, createChannel(c){ ln.channels.push(c); return Promise.resolve(); },
+          schedule(o){ ln.set = o.notifications; return Promise.resolve(); }, cancel(o){ if (o.notifications.length === 28){ ln.cancelled++; ln.set = []; } return Promise.resolve(); },
+          addListener(ev, fn){ ln.on[ev] = fn; return Promise.resolve(); }
+        }
+      } };
+    };
+    const pause = ms => new Promise(q => setTimeout(q, ms));
+    let t = await run('/index.html', () => true, 'remind', null, setup());
+    const { w, d } = t, $ = id => d.getElementById(id), hid = id => $(id).classList.contains('hidden');
+    check(!hid('remindRow') && $('remindWhen').textContent === '' && ln.cancelled === 0, 'the app offers it on the sharing tab, and sets nothing by itself');
+    $('remindRow').click();
+    check(!hid('remindModal') && d.querySelectorAll('#remindDays .remday.on').length === 5 && $('remindNorthOn').checked && $('remindSouth').disabled && hid('remindOff'),
+      'it opens on weekdays, one way, with nothing to turn off yet');
+    ln.display = 'denied';
+    await w.saveRemind();
+    check(/Allow notifications/.test($('remindErr').textContent) && w.localStorage.getItem('wt-remind') === null, 'with notifications blocked it says so and keeps nothing');
+    ln.display = 'granted';
+    $('remindNorth').value = '05:15'; $('remindSouthOn').checked = true; w.syncRemind(); $('remindSouth').value = '18:00';
+    d.querySelectorAll('#remindDays .remday')[4].click();
+    await w.saveRemind();
+    check(w.localStorage.getItem('wt-remind') === '{"days":[1,2,3,4],"north":"05:15","south":"18:00"}' && hid('remindModal') &&
+          $('remindWhen').textContent === 'Mon to Thu · ▲ 5:15 AM · ▼ 6:00 PM', 'saved, the row says when', $('remindWhen').textContent);
+    const one = ln.set[0] || {};
+    check(ln.set.length >= 14 && ln.set.every(n => n.channelId === 'remind' && n.schedule.at instanceof w.Date && n.schedule.allowWhileIdle && n.extra.go === 'share') && ln.channels.length === 1,
+      'and Android has two weeks of them', ln.set.length + ' set');
+    check(one.title === 'Riding today? Share your bus.' && /^[▲▼] (North|South)bound\. Tap, then Start once you’re on\.$/.test(one.body), 'in a few words', one.title + ' ' + one.body);
+    ln.on.localNotificationActionPerformed({ actionId: 'tap', notification: { extra: { go: 'share', way: 'south' } } });
+    check(!hid('onbusView') && w.eval('shareDir') === 'south', 'tapping one opens the sharing tab with its direction picked, and starts nothing');
+    check(w.eval('sharing') === false, 'a bus is only ever shared by a tap on Start');
+    $('remindRow').click();
+    check(!hid('remindOff') && $('remindNorth').value === '05:15' && d.querySelectorAll('#remindDays .remday.on').length === 4, 'opened again it shows what was set');
+    d.querySelectorAll('#remindDays .remday.on').forEach(b => b.click()); [...d.querySelectorAll('#remindDays .remday.on')].forEach(() => d.querySelector('#remindDays .remday.on').click());
+    await w.saveRemind();
+    check($('remindErr').textContent === 'Pick a day.', 'no day is not a reminder', $('remindErr').textContent);
+    await w.dropRemind();
+    check(w.localStorage.getItem('wt-remind') === null && ln.set.length === 0 && $('remindWhen').textContent === '', 'Turn off forgets it and clears every alarm');
+    check(!t.errors.length, 'nothing threw', t.errors.join(' | '));
+    w.close();
+    t = await run('/index.html', () => true, 'remind-again', null, setup('{"days":[0,1,2,3,4,5,6],"north":"05:30","south":""}'));
+    await pause(50);
+    check(ln.set.length >= 13 && t.d.getElementById('remindWhen').textContent === 'Every day · ▲ 5:30 AM', 'opening the app sets the two weeks ahead again', ln.set.length + ' set');
+    t.w.close();
+    const man = fs.readFileSync(path.join(APP, 'mobile/android/app/src/main/AndroidManifest.xml'), 'utf8');
+    check(!/RECEIVE_BOOT_COMPLETED"[^>]*remove/.test(man) && /SCHEDULE_EXACT_ALARM"[^>]*remove/.test(man),
+      'the app may set them again after the phone restarts, and never asks for exact alarms');
+  }
 
   console.log('\n=== 14. a trip: what it sends, what it shows, and every way it ends ===');
   // The real sharing code, driven with a stand-in for the GPS and for

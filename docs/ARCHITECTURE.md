@@ -2943,6 +2943,37 @@ screen, which Play wants declared with a video (`mobile/README.md`). Unlike
 everything else here it needs a new bundle to reach a phone. What it costs in
 battery has not been measured. `test-boot.js` section 20.
 
+**The reminder to share** (December 2026). The tracker's real problem is an
+empty map, and nothing ever brought a sharer back: whoever shared once had to
+think of it again on the next ride. In the app, "Remind me to share" on the
+sharing tab takes the days and a time for each direction, and Android shows
+"Riding today? Share your bus." then. Tapping it opens the sharing tab with
+the direction picked; a bus is still only ever shared by a tap on Start.
+
+- **Asked for, never guessed.** The app could work out when somebody rides
+  from their trips, and that would be the timetable of a person that `wt-bus`
+  is built not to hold. So the sharer picks, it is kept as `wt-remind` (the
+  app's tenth remembered thing, days and times and nothing else), and nothing
+  is sent.
+- **Single alarms for two weeks ahead, set again whenever the app opens**
+  (`remindTimes()`, `armRemind()`), rather than one that repeats. The
+  notifications plugin's repeating kind does not wake a sleeping phone after
+  the first time, and a single one can be skipped: none for three hours while
+  a bus is being shared. It also means one that is ignored for two weeks goes
+  quiet by itself.
+- **Not to the minute.** Exact alarms need a permission granted in Android's
+  settings, which is not worth asking for here, so Android may hold one back
+  to save battery: a few minutes as a rule, up to an hour by its own rules,
+  longer in battery saver.
+- **It works in copies of the app already installed,** which carry the plugin,
+  but those lose it when the phone restarts until the app is next opened. The
+  next release keeps `RECEIVE_BOOT_COMPLETED`, so the plugin sets the alarms
+  again by itself.
+- **A row, not a card on the map.** It is on the sharing tab, under My
+  tickets, away during a trip, and never in a browser.
+
+`test-boot.js` section 21.
+
 ## Testing
 
 Nothing here is claimed without being checked. The suites live outside the

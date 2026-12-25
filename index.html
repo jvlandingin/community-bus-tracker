@@ -10127,7 +10127,7 @@ async function armRemind(){
     if (!list.length) return true;
     try{ await ln.createChannel({ id:REMIND_CHANNEL, name:'Reminder to share', importance:3, visibility:1, vibration:true }); }catch(e){}
     await ln.schedule({ notifications:list.map(function(x){
-      return { id:x.id, title:'Riding today? Share your bus.', body:(x.way === 'north' ? '▲ Northbound' : '▼ Southbound') + '. Tap, then Start once you’re on.',
+      return { id:x.id, title:'Riding today? Share your bus.', body:(x.way === 'north' ? '▲ Northbound' : '▼ Southbound') + '. Tap when you’re on the bus.',
                channelId:REMIND_CHANNEL, isExactNotification:false, schedule:{ at:x.at, allowWhileIdle:true }, extra:{ go:'share', way:x.way } };
     }) });
     return true;

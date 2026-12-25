@@ -1689,7 +1689,7 @@ function run(page, include, label, configText, setup) {
     // exact alarm opens Android's settings over the app before it is posted.
     const sets = fs.readFileSync(path.join(APP, 'index.html'), 'utf8').split('ln.schedule(').slice(1).map(x => x.slice(0, x.indexOf('}) });') > 0 ? x.indexOf('}) });') : 420));
     check(sets.length === 3 && sets.every(x => /isExactNotification:false/.test(x)), 'no notification asks for exact alarms, which would open Android\'s settings', sets.length + ' places');
-    check(one.title === 'Riding today? Share your bus.' && /^[▲▼] (North|South)bound\. Tap, then Start once you’re on\.$/.test(one.body), 'in a few words', one.title + ' ' + one.body);
+    check(one.title === 'Riding today? Share your bus.' && /^[▲▼] (North|South)bound\. Tap when you’re on the bus\.$/.test(one.body), 'in a few words', one.title + ' ' + one.body);
     ln.on.localNotificationActionPerformed({ actionId: 'tap', notification: { extra: { go: 'share', way: 'south' } } });
     check(!hid('onbusView') && w.eval('shareDir') === 'south', 'tapping one opens the sharing tab with its direction picked, and starts nothing');
     // From closed, the tap is here before the config and the map are. An emulator

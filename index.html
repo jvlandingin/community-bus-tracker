@@ -581,12 +581,12 @@
     border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
     font-family:inherit; font-size:var(--fs-label); font-weight:700; cursor:pointer;
   }
-  /* With a bus coming, the card draws it coming (stopViewSvg): down the road
-     to the shed you wait at, or, on board, your stop coming up to the
-     windscreen, with a post for every stop still between. It replaced a
-     line of dots that looked the same however near the bus was. The
-     sentence the card used to print is still there, for screen readers, in
-     a .vh span; everything drawn is aria-hidden beside it. */
+  /* With a bus coming: how many stops and how far, the bus's next stop, and
+     its flag. On board there is a picture too (stopViewSvg), your stop
+     coming up to the windscreen; waiting there was one until December 2026,
+     the bus coming down the road, which the maintainer called clutter.
+     The sentence the card used to print is still there, for screen readers,
+     in a .vh span; everything drawn is aria-hidden beside it. */
   .ride{
     padding:12px 14px; border-radius:var(--r-m); background:var(--paper);
     border:1.5px solid var(--line); border-left:4px solid var(--mine);
@@ -619,25 +619,15 @@
     border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
     font-family:inherit; font-size:var(--fs-label); font-weight:700; cursor:pointer;
   }
-  /* The picture, as wide as the card; on a wide screen it is cropped, from
-     the sky waiting and top and bottom on board, rather than growing past
-     200px. Waiting, the bus glides in a second when a position arrives
-     (stopglide, STOP_GLIDE_MS in the PICTURES block), and a stop it has
-     passed fades on the same clock (stopgone). On board the card moves the
-     road itself, frame by frame (rideFrame()), so nothing here does. The
-     coach idles and what hangs from the mirror sways, both stopped while
-     the bus stands still.
-     Under the reduced-motion blanket below every move lands at once, and
-     the coach and the swing stand still. */
+  /* On board, the picture, as wide as the card; on a wide screen it is
+     cropped top and bottom rather than growing past 200px. The card moves
+     the road itself, frame by frame (rideFrame()), so nothing here does.
+     What hangs from the mirror sways, and stops while the bus stands still
+     and under the reduced-motion blanket below. */
   .ride-art{position:relative; margin:10px 0 0; border-radius:var(--r-s); overflow:hidden; line-height:0; background:var(--line);}
   .stopview{display:block; width:100%; height:auto; max-height:200px;}
-  .stopview .sv-glide{animation:stopglide 1s var(--ease-move) both;}
-  .stopview .sv-gone{animation:stopgone 1s var(--ease-move) both;}
-  .stopview .sv-rock{animation:riderock .8s ease-in-out infinite;}
   .stopview .sv-swing{transform-origin:165px 26px; animation:stopswing 1.8s ease-in-out infinite alternate;}
-  .stopview.still .sv-rock, .stopview.still .sv-swing{animation-play-state:paused;}
-  @keyframes stopglide{from{transform:var(--from);}}
-  @keyframes stopgone{to{opacity:0;}}
+  .stopview.still .sv-swing{animation-play-state:paused;}
   @keyframes stopswing{from{transform:rotate(-3deg);} to{transform:rotate(3deg);}}
   .ride-big{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 6px; margin-top:8px; line-height:1.2;}
   .ride-big .num{font-size:var(--fs-number); font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
@@ -3584,26 +3574,14 @@ function rideStand(was, b){
   }
   return { lat:b.lat, lng:b.lng, ts:ts, still:false };
 }
-// The saved stop's picture (October 2026), in place of the line of dots the
-// card drew before, which looked the same however near the bus was. Seen
-// down the road, the way a commuter looks for a bus. Waiting, you stand at
-// the shed and the coming bus grows as it nears; on board, you look out of
-// the windscreen past what hangs from the mirror, and your stop's sign
-// grows at the roadside. A post stands for every stop still between them,
-// the bus's next one in gold, and your stop is the round sign with the
-// app's pin on it.
+// The saved stop's picture on board (October 2026): you look out of the
+// windscreen past what hangs from the mirror, and your stop's sign grows at
+// the roadside. A post stands for every stop still before it, the bus's
+// next one in gold, and your stop is the round sign with the app's pin on
+// it. Until December 2026 there was one for waiting too, the bus coming
+// down the road to the shed; the maintainer had it taken off as clutter.
 //
-// Waiting, f is how many stops away the bus is, from stopsAway(): n stops
-// between and part of the way to the next, so every position that arrives
-// moves it on and every stop passed shows. Each stop is one even step of
-// depth, so the posts recede as posts along a real road do: two stops off
-// the bus is close, six and it is small, forty and it is a speck at the end
-// of a long line of them. Until October 2026 the picture held the last six
-// stops only, and forty stops away looked like six. It glides to each new
-// position in STOP_GLIDE_MS and stands there until the next, because a bus
-// that crept on between positions would be a guess at when it arrives.
-//
-// On board, the road is drawn at its own length instead: km is how far your
+// The road is drawn at its own length: km is how far your
 // stop still is, and stops how far back from it each stop before it is
 // (stopsBack()), so the posts stand as far apart as the stops do, a green
 // sign every 100 m says how many km are still to go, and the road's dashes,
@@ -3615,25 +3593,19 @@ function rideStand(was, b){
 // comes to on the way from `from` (where it was drawn last), and the card
 // moves it from there over the glide's span (rideFrame()), a lag behind the
 // bus and never ahead of it, driving as far as a bus could in that time
-// (svReach()). Its pace is the bus's, which the waiting card and the popup
-// never show; on board the one looking is on the bus.
-//
-// Waiting, from is where the picture was drawn last and ago how long since
-// it began heading here, which carries a glide on through a redraw rather
-// than starting it again.
+// (svReach()). Its pace is the bus's, which the popup never shows; here the
+// one looking is on the bus.
 //
 // Perspective by hand: k is how near a thing is, and everything on the road
 // is drawn once at k = 1 and placed by one transform, translate to the
-// vanishing point and scale by k, which is what lets CSS glide it. X is
+// vanishing point and scale by k, which is what lets the card move it. X is
 // across the road in road units, 0 under the vanishing point, and a thing
-// g up the road (stops waiting, km on board) is at depth z + dz g, so
-// k = 1 / (z + dz g).
-// t: { aboard, f, km, stops, place, from, ago, span, here, sky, worn, paint, still }.
-// place is your stop's name, for the signs at the stops on board. Waiting,
-// from and ago carry a glide on through a redraw; on board the card moves
-// the road itself, and from and span only say what to draw. No ids.
-const STOP_VIEW_MOST = 80, STOP_GLIDE_MS = 1000, STOP_RIDE_MS = 6000;
-const SV_WAIT = { vx:214, h:58, k:70, z:.926, dz:.6, glide:'sv-glide' }, SV_ABOARD = { vx:150, h:62, k:70, z:.5, dz:143 };
+// g km up the road is at depth z + dz g, so k = 1 / (z + dz g).
+// t: { km, stops, place, from, span, here, sky, worn, paint, still }.
+// place is your stop's name, for the signs at the stops. The card moves the
+// road, and from and span only say what to draw. No ids.
+const STOP_VIEW_MOST = 80, STOP_RIDE_MS = 6000;
+const SV_ABOARD = { vx:150, h:62, k:70, z:.5, dz:143 };
 // On board the eye is close to the glass and sees wide, as from a bus's
 // front seat: 3.5 m behind the front (z / dz), the road showing over the
 // dashboard from 3.5 m ahead of it (k = 1), so what is close comes on fast.
@@ -3668,21 +3640,11 @@ function svPinAt(v){
   return 'translate(' + svNum(P.vx + 1.35 * P.k * k) + 'px,' + svNum(P.h + (P.k - 48 * .8) * k) + 'px)';
 }
 function svNum(n){ return Math.round(n * 1000) / 1000; }
-// A thing at depth k, gliding there from depth k0 if it was elsewhere. cls
-// is a moment of its own, run on the same clock as the glide.
-function svAt(P, k, k0, ago, cls){
-  const tf = function(x){ return 'translate(' + P.vx + 'px,' + P.h + 'px) scale(' + svNum(x) + ')'; };
-  const glide = k0 !== null && k0 !== undefined && Math.abs(k0 - k) > .0005;
-  return '<g class="sv-k' + (glide ? ' ' + P.glide : '') + (cls ? ' ' + cls : '') + '" style="transform:' + tf(k) +
-    (glide ? ';--from:' + tf(k0) : '') + ((glide || cls) && ago >= 10 ? ';animation-delay:-' + (ago / 1000).toFixed(2) + 's' : '') + '">';
-}
 // How near a thing g up the road is.
 function svK(P, g){ return 1 / (P.z + P.dz * Math.max(0, g)); }
-// Someone at a stop, s times the size drawn, waving at the bus if wave.
-function svPerson(x, y, s, wave, col){
-  const n = svNum;
-  const arm = wave ? 'M' + n(x + 2.4 * s) + ' ' + n(y - 13.5 * s) + 'l' + n(3.6 * s) + ' ' + n(-8 * s)
-                   : 'M' + n(x + 2.6 * s) + ' ' + n(y - 13 * s) + 'l' + n(s) + ' ' + n(6 * s);
+// Someone at a stop, s times the size drawn.
+function svPerson(x, y, s, col){
+  const n = svNum, arm = 'M' + n(x + 2.6 * s) + ' ' + n(y - 13 * s) + 'l' + n(s) + ' ' + n(6 * s);
   return '<circle cx="' + n(x) + '" cy="' + n(y - 19.5 * s) + '" r="' + n(3.1 * s) + '" fill="' + col + '"/>' +
     '<rect x="' + n(x - 3 * s) + '" y="' + n(y - 16 * s) + '" width="' + n(6 * s) + '" height="' + n(10 * s) + '" rx="' + n(2.4 * s) + '" fill="' + col + '"/>' +
     '<path d="M' + n(x - 1.5 * s) + ' ' + n(y - 7 * s) + 'V' + n(y) + 'M' + n(x + 1.5 * s) + ' ' + n(y - 7 * s) + 'V' + n(y) + arm +
@@ -3715,20 +3677,10 @@ function svLand(c, sky, P, orb){
   return s;
 }
 // The road from the horizon to your feet, between X0 and X1: all the way to
-// the horizon, because a bus forty stops off is nearly there.
+// the horizon.
 function svRoad(P, c, X0, X1){
   const x = function(k, X){ return svNum(P.vx + X * P.k * k); }, y = function(k){ return svNum(P.h + P.k * k); };
   return '<path d="M' + x(.01, X0) + ' ' + y(.01) + 'L' + x(.01, X1) + ' ' + y(.01) + 'L' + x(1.9, X1) + ' ' + y(1.9) + 'L' + x(1.9, X0) + ' ' + y(1.9) + 'Z" fill="' + c.road + '"/>';
-}
-// The middle line, standing still: dashes that shrink with distance.
-function svLine(P, X){
-  let d = '';
-  for (let i = 0; i < 16; i++){
-    const a = 1 / (9 - i * .6), b = 1 / (8.72 - i * .6);
-    if (b > 1.82) break;
-    d += 'M' + svNum(P.vx + X * P.k * a) + ' ' + svNum(P.h + P.k * a) + 'L' + svNum(P.vx + X * P.k * b) + ' ' + svNum(P.h + P.k * b);
-  }
-  return '<path d="' + d + '" stroke="#fbf4e4" stroke-width="1.6" opacity=".7"/>';
 }
 // On board, a strip of the ground from a to b km ahead and from X0 to X1
 // across, as the eye has it: so a dash close by is long and one far off
@@ -3781,60 +3733,6 @@ function svTufts(v){
   return d;
 }
 const SV_LIT = ['#ff5d5d', '#ffd23f', '#5ad2ff', '#7be495'];
-// The coach head on, in its paint, wearing what can be seen from the front.
-// Drawn in 140 by 140, the body from 10 to 130; the side view (COACH_SIDE
-// and BUS_DECOR) is the one every other picture uses, and this is its twin.
-function svCoachFront(paint, worn, night){
-  const P = BUS_PAINTS[hasOwn(BUS_PAINTS, paint) ? paint : 'klasiko'];
-  const body = P[0], roof = P[1], skirt = P[2], band = P[3], trim = P[4];
-  const has = function(k){ return (worn || []).indexOf(k) >= 0; };
-  const glass = night ? '#1d2a36' : '#4f6b7e', lamp = night ? '#fff6d2' : '#e8dfc8', chrome = has('chrome');
-  let s = '';
-  if (has('underglow')) s += '<ellipse cx="70" cy="136" rx="64" ry="7" fill="#5ad2ff" opacity=".55"/><ellipse cx="70" cy="136" rx="40" ry="4" fill="#bff1ff" opacity=".7"/>';
-  s += '<ellipse cx="70" cy="137" rx="60" ry="3.5" fill="rgba(0,0,0,.25)"/><rect x="20" y="118" width="20" height="18" rx="4" fill="#211a17"/><rect x="100" y="118" width="20" height="18" rx="4" fill="#211a17"/>';
-  if (has('goldrims')) s += '<rect x="24" y="123" width="12" height="7" rx="3" fill="#e3b23c"/><rect x="104" y="123" width="12" height="7" rx="3" fill="#e3b23c"/>';
-  if (has('flaps')) s += '<g fill="#b8322a"><rect x="17" y="117" width="7" height="17" rx="1.2"/><rect x="116" y="117" width="7" height="17" rx="1.2"/></g><g fill="#fff"><rect x="17" y="128" width="7" height="2"/><rect x="116" y="128" width="7" height="2"/></g>';
-  if (has('luggage')) s += '<rect x="34" y="2" width="22" height="9" rx="2" fill="#9a5b45"/><rect x="60" y="0" width="18" height="11" rx="2" fill="#3b6ea5"/><rect x="82" y="3" width="24" height="8" rx="2" fill="#5e8c4a"/><path d="M30 11H110" stroke="#6f655e" stroke-width="2"/>';
-  if (has('horns')) s += '<path d="M44 12l-10-6v8zM96 12l10-6v8z" fill="#e3e7eb" stroke="#8a929a" stroke-width=".8"/>';
-  if (has('pennant')) s += '<path d="M18 13V0M122 13V0" stroke="#6f655e" stroke-width="1.2"/><path d="M18 0l13 3.5-13 3.5z" fill="#c4432e"/><path d="M122 0l-13 3.5 13 3.5z" fill="#1f5f9e"/>';
-  if (has('antenna')) s += '<path d="M116 14L124-10" stroke="#3a3539" stroke-width="1.4"/><path d="M124-10q8 4 14 1q-6 5-13 3z" fill="#e39a1c"/>';
-  if (has('ribbons')) s += '<path d="M14 26l-6 10M126 26l6 10" stroke="#d7262c" stroke-width="2.2" stroke-linecap="round"/>';
-  const mir = has('mirror') ? '#dfe5ea' : '#2b2320';
-  s += '<path d="M12 36H3V50M128 36H137V50" stroke="#2b2320" stroke-width="2.4" fill="none"/><rect x="-2" y="48" width="9" height="16" rx="3" fill="' + mir + '" stroke="#2b2320"/><rect x="133" y="48" width="9" height="16" rx="3" fill="' + mir + '" stroke="#2b2320"/>';
-  s += '<path d="M10 26Q10 12 24 12H116Q130 12 130 26V120Q130 126 124 126H16Q10 126 10 120Z" fill="' + body + '"/><path d="M10 26Q10 12 24 12H116Q130 12 130 26V28H10Z" fill="' + roof + '"/>';
-  if (has('lights')) for (let i = 0; i < 9; i++) s += '<circle cx="' + (26 + i * 11) + '" cy="15" r="2.2" fill="' + SV_LIT[i % 4] + '"/>';
-  s += '<rect x="38" y="16" width="64" height="9" rx="1.5" fill="#120d0b"/>';
-  for (let i = 0; i < 14; i++) s += '<circle cx="' + svNum(42 + i * 4.3) + '" cy="20.5" r="1" fill="#ffb22e" opacity="' + (i % 5 === 4 ? .25 : 1) + '"/>';
-  s += '<path d="M17 31H123L120 74H20Z" fill="' + glass + '"/>' + (night ? '' : '<path d="M28 33L46 33L34 72L22 72Z" fill="rgba(255,255,255,.14)"/>') +
-    '<path d="M70 31V74" stroke="' + body + '" stroke-width="2.5"/>';
-  if (has('visor')) s += '<path d="M15 29H125V35Q70 39 15 35Z" fill="#2b2320"/>';
-  if (has('fringe')) for (let i = 0; i < 15; i++) s += '<path d="M' + svNum(21 + i * 6.6) + ' 35l1.6 6 1.6-6z" fill="' + ['#d7262c', '#f2c230', '#2e8b57'][i % 3] + '"/>';
-  if (has('string')) for (let i = 0; i < 12; i++) s += '<circle cx="' + svNum(24 + i * 8.3) + '" cy="' + svNum(37 + Math.sin(i) * 1.2) + '" r="1.5" fill="' + SV_LIT[i % 4] + '"/>';
-  if (has('curtains')) s += '<path d="M18 31h12q-4 10-1 18q-7-6-11-5zM122 31h-12q4 10 1 18q7-6 11-5z" fill="#c4432e" opacity=".9"/>';
-  if (has('sampaguita')){
-    s += '<path d="M54 36Q70 52 86 36" stroke="#5f8f68" stroke-width=".8" fill="none"/>';
-    for (let i = 0; i <= 8; i++) s += '<circle cx="' + svNum(54 + i * 4) + '" cy="' + svNum(36 + Math.sin(i / 8 * Math.PI) * 8) + '" r="1.7" fill="#fff"/>';
-  }
-  if (has('dice')) s += '<path d="M64 33V44M76 33V46" stroke="#e8dfc8" stroke-width=".6"/><rect x="60.5" y="44" width="7" height="7" rx="1.2" fill="#fbfaf4"/><circle cx="64" cy="47.5" r=".9" fill="#c4432e"/><rect x="72.5" y="46" width="7" height="7" rx="1.2" fill="#c4432e"/><circle cx="74.5" cy="48" r=".8" fill="#fff"/><circle cx="77.5" cy="51" r=".8" fill="#fff"/>';
-  if (has('placard')) s += '<rect x="86" y="62" width="28" height="9" rx="1" fill="#fbf4e4" stroke="#6d1a25" stroke-width=".7"/><path d="M89 65.4h9M100 65.4h11M89 68.4h6M97 68.4h14" stroke="#6d1a25" stroke-width="1.1"/>';
-  if (has('flowers')) s += '<circle cx="30" cy="70" r="2.6" fill="#ff7aa8"/><circle cx="35" cy="68.5" r="2.4" fill="#ffd23f"/><circle cx="40" cy="70.5" r="2.4" fill="#fbfaf4"/>';
-  s += '<path d="M32 73L56 64M84 73L108 64" stroke="#2b2320" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<rect x="10" y="80" width="120" height="3" fill="' + trim + '"/><rect x="10" y="83" width="120" height="13" fill="' + band + '"/>';
-  if (has('stripe')) s += '<rect x="10" y="96" width="120" height="2.5" fill="' + trim + '"/>';
-  if (has('goldstar')) s += '<path d="M70 84.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#f2c230"/>';
-  s += '<rect x="10" y="98" width="120" height="22" fill="' + skirt + '"/>';
-  if (has('flames')) s += '<path d="M12 120c2-9 6-10 8-17c3 6 2 10 6 12c1-6 4-8 6-12c2 7 1 11 4 17zM128 120c-2-9-6-10-8-17c-3 6-2 10-6 12c-1-6-4-8-6-12c-2 7-1 11-4 17z" fill="#e85d1c"/>' +
-    '<path d="M15 120c2-6 4-6 5-10c2 4 2 6 4 7c1-3 2-4 3-6c1 4 1 6 2 9zM125 120c-2-6-4-6-5-10c-2 4-2 6-4 7c-1-3-2-4-3-6c-1 4-1 6-2 9z" fill="#ffd23f"/>';
-  if (night) s += '<circle cx="27" cy="103" r="13" fill="#fff6d2" opacity=".22"/><circle cx="113" cy="103" r="13" fill="#fff6d2" opacity=".22"/>';
-  s += '<rect x="17" y="99" width="20" height="9" rx="3" fill="' + lamp + '" stroke="#2b2320"/><rect x="103" y="99" width="20" height="9" rx="3" fill="' + lamp + '" stroke="#2b2320"/>' +
-    '<rect x="48" y="99" width="44" height="14" rx="2" fill="' + (chrome ? '#cfd6dc' : '#3a3539') + '"/>' +
-    '<path d="M51 102H89M51 105H89M51 108H89M51 111H89" stroke="' + (chrome ? '#8a949b' : '#211a17') + '"/>';
-  if (has('horse')) s += '<path d="M66 99c0-4 2-6 4-6l2-3 1 3c2 0 3 2 3 6z" fill="#dfe5ea" stroke="#8a949b" stroke-width=".6"/>';
-  if (has('foglamps')) s += '<circle cx="30" cy="116" r="3" fill="#ffd23f"/><circle cx="110" cy="116" r="3" fill="#ffd23f"/>';
-  if (has('bumpers')) s += '<rect x="6" y="118" width="128" height="3" rx="1.5" fill="#f2c230"/>';
-  s += '<rect x="8" y="120" width="124" height="7" rx="2" fill="' + (chrome ? '#dfe5ea' : '#2b2320') + '"/><rect x="58" y="121" width="24" height="5" rx="1" fill="#fbfaf4"/>';
-  return s;
-}
 // Your stop's pin on its own, SV_PIN across, to sit where the sign's pin is
 // (svSign puts it .8 of the 48-tall sign up from the ground), so it can be
 // seen when the sign is too small to be.
@@ -3924,34 +3822,8 @@ function stopViewSvg(t){
   const sky = hasOwn(TICKET_SKIES, t.sky) ? t.sky : 'day', c = TICKET_SKIES[sky], night = sky === 'night';
   // A bus that cannot be placed is as far as the picture goes.
   const away = function(v){ return v === null || v === undefined || isNaN(+v) ? STOP_VIEW_MOST : Math.max(0, Math.min(STOP_VIEW_MOST, +v)); };
-  const worn = Array.isArray(t.worn) ? t.worn : [];
-  const ink = night ? '#120d0b' : '#3a2e2a';
+  const worn = Array.isArray(t.worn) ? t.worn : [], ink = night ? '#120d0b' : '#3a2e2a';
   let s = '';
-  if (!t.aboard){
-    const f = away(t.f), from = t.from === null || t.from === undefined || isNaN(+t.from) ? null : away(t.from);
-    const ago = Math.max(0, Math.min(STOP_GLIDE_MS, +t.ago || 0));
-    // n stops between for f in (n, n + 1]: the card's count.
-    const between = function(v){ return Math.max(0, Math.ceil(v) - 1); };
-    const n = between(f), was = from === null ? n : between(from);
-    const P = SV_WAIT;
-    s += svLand(c, sky, P, [270, 30]) + svRoad(P, c, -1.55, 2.1) + svLine(P, .3);
-    // A stop the bus has just passed, behind it now, fading as it goes by.
-    for (let i = was; i > n; i--) s += svAt(P, svK(P, i), null, ago, 'sv-gone') + svPost(-1.8 * P.k, P.k, 24, i === was) + '</g>';
-    // The bus, head on, in the near lane: its own side of the road.
-    const bw = 140 * P.k / 86;
-    s += svAt(P, svK(P, f), from === null ? null : svK(P, from), ago) + '<g class="sv-rock"><svg x="' + svNum(-.62 * P.k - bw / 2) + '" y="' + svNum(P.k - bw * 136 / 140) +
-      '" width="' + svNum(bw) + '" height="' + svNum(bw) + '" viewBox="-10 -12 160 152" overflow="visible">' + svCoachFront(t.paint, worn, night) + '</svg></g></g>';
-    // Every stop still between it and you, on the same side, nearer than it,
-    // from the far end in.
-    for (let i = n; i >= 1; i--) s += svAt(P, svK(P, i), null, 0) + svPost(-1.8 * P.k, P.k, 24, i === n) + '</g>';
-    // The shed where you wait, in front of everything, and you at it.
-    s += '<path d="M0 96L60 90L63 95L0 102Z" fill="' + (night ? '#5c161f' : '#7a1f2b') + '"/><path d="M0 102L63 95V97L0 104Z" fill="#e39a1c"/>' +
-      '<rect x="5" y="102" width="3.5" height="58" fill="#6f655e"/><rect x="54" y="96" width="3.5" height="64" fill="#6f655e"/>' +
-      '<rect x="9" y="138" width="40" height="4.5" rx="1.5" fill="#8a7e74"/><rect x="12" y="142" width="3" height="16" fill="#6f655e"/><rect x="43" y="142" width="3" height="16" fill="#6f655e"/>' +
-      (night ? '<rect x="24" y="98" width="12" height="2.6" rx="1" fill="#ffe7a8"/><path d="M24 100.6L10 124H50L36 100.6Z" fill="#ffe7a8" opacity=".12"/>' : '') +
-      svPerson(34, 158, 2, !!t.here, ink) + svSign(72, 160, 52, !!t.here);
-    return '<svg class="stopview' + (t.still ? ' still' : '') + '" viewBox="0 0 330 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' + s + '</svg>';
-  }
   const P = SV_ABOARD, has = function(k){ return worn.indexOf(k) >= 0; };
   const band = BUS_PAINTS[hasOwn(BUS_PAINTS, t.paint) ? t.paint : 'klasiko'][3];
   const km = away(t.km);
@@ -3993,7 +3865,7 @@ function stopViewSvg(t){
   // Your stop, with two people waiting at it, once it is in sight; and its
   // pin, never too small to see, at the end of the road while it is not.
   if (seen(0) || km === 0)
-    s += put(0) + svPerson(1.62 * P.k, P.k, 1.9, false, night ? '#120d0b' : '#4a3b35') + svPerson(1.86 * P.k, P.k, 2, false, ink) + svSign(1.35 * P.k, P.k, 48, !!t.here) + '</g>';
+    s += put(0) + svPerson(1.62 * P.k, P.k, 1.9, night ? '#120d0b' : '#4a3b35') + svPerson(1.86 * P.k, P.k, 2, ink) + svSign(1.35 * P.k, P.k, 48, !!t.here) + '</g>';
   if (9.6 * svK(P, km) < SV_PIN) s += '<g class="sv-pin" style="transform:' + svPinAt(km) + '">' + svPinMark() + '</g>';
   // Every stop before it in sight, on the right shoulder, where the bus
   // pulls in, the bus's next one in gold, each with a sign saying how far
@@ -6863,8 +6735,8 @@ function aboardWords(info){
   return dir + ' · on your bus · ' + dist + ' · ' + stops;
 }
 // Every stop before yours, as how far back along the road from it, in km,
-// the way the bus comes, nearest first: what stopsAway() counts in, and
-// where the picture on board stands its posts.
+// the way the bus comes, nearest first: where the
+// picture on board stands its posts.
 function stopsBack(info, myKm, stopKms){
   const d = [];
   if (!info || myKm === null || myKm === undefined || isNaN(myKm)) return d;
@@ -6873,26 +6745,6 @@ function stopsBack(info, myKm, stopKms){
     if (x > 0) d.push(x);
   }
   return d.sort(function(a,b){ return a-b; });
-}
-// How many stops away from yours the bus is, for the card's picture
-// (stopViewSvg): n and part of the way to the next with n stops still
-// between them, from just over n as it reaches the next one to n + 1 as it
-// leaves the one before, and 0 at your stop. Inside a step it goes by the
-// road, so a bus halfway from one stop to the next is half a step on, and
-// every position that arrives moves it. Counted from the same stops
-// approachInfo() and aboardInfo() count, by the same strict test, so the
-// posts in the picture are the card's number.
-function stopsAway(info, myKm, stopKms){
-  if (!info || myKm === null || myKm === undefined || isNaN(myKm)) return null;
-  if (info.busKm === null || info.busKm === undefined || isNaN(info.busKm)) return null;
-  const bus = info.direction === 'south' ? info.busKm - myKm : myKm - info.busKm;
-  if (bus <= 0) return 0;
-  const d = stopsBack(info, myKm, stopKms);
-  let n = 0;
-  while (n < d.length && d[n] < bus) n++;
-  // The stop ahead of the bus and the one it last passed, or itself.
-  const ahead = n ? d[n-1] : 0, behind = n < d.length ? d[n] : bus;
-  return n + (bus - ahead) / (behind - ahead);
 }
 // Sharing stops at the stop a sharer gets off at (October 2026): the stop
 // this phone saved, once their bus comes to it. Only once it has been well
@@ -7531,7 +7383,7 @@ function quietStopCard(text, offBtn){
     (offBtn ? '<button type="button" class="edit" onclick="leaveBus()">I got off</button>' : '') +
     '<button type="button" class="edit" onclick="openStopPicker()">Change</button>' + alertSwitchHtml() + '</div>';
 }
-// Where the card's picture last put a bus, and when it began gliding
+// On board, where the picture last put the bus, and when it began gliding
 // there, so a redraw between positions carries the glide on, and the next
 // position glides from where this one left it.
 let STOPVIEW = { id:'', from:0, to:0, at:0, span:0, off:0 };
@@ -7610,10 +7462,41 @@ function rideStart(){
   RIDE_RAF = 0;
   if (!reducedMotion()) rideFrame();
 }
+// On board, your stop coming up to the glass (stopViewSvg): where the view
+// has the bus, moved on to the newest position, and the picture drawn there.
+function rideArt(id, info, bus, here){
+  const at = info.km, now = Date.now(), same = STOPVIEW.id === id;
+  // The view shows the bus a lag behind, the feed and a poll more
+  // (12 s on the tracker, 24 s on the sharing tab, whose feed is slower), so
+  // the next position always comes before the view gets to the last one,
+  // and it reaches each position that long after the bus was there by its
+  // report's own time. So it goes at the bus's own pace, however late each
+  // report and each poll falls, and never stands while the bus goes on.
+  // Report times are the server's: this phone's clock is held against them
+  // by the smallest gap seen between a report's time and its drawing (off).
+  const lag = (slowFeed() ? SLOW_FEED_MS : STOP_RIDE_MS) + STOP_RIDE_MS;
+  const off = !isFinite(info.ts) ? (same ? STOPVIEW.off : 0) : same ? Math.min(STOPVIEW.off, now - info.ts) : now - info.ts;
+  const span = !isFinite(info.ts) ? lag : Math.max(1000, Math.min(2 * lag, info.ts + off + lag - now));
+  // Where the picture has the bus now, which mid-glide is part of the way
+  // there, at an even pace. A new glide sets off from there.
+  const shown = rideAt(now);
+  // A long way back, or further on from there than a glide may drive (as the
+  // picture has it), starts the view again where the bus is, drawn at once
+  // rather than driven.
+  if (!same || at > STOPVIEW.to + RIDE_BACK_KM || at < shown - svReach(span)) STOPVIEW = { id:id, from:at, to:at, at:0, span:0, off:off };
+  // A few metres on or back is the GPS, not the bus: the view holds.
+  else if (at < STOPVIEW.to - RIDE_STILL_KM) STOPVIEW = { id:id, from:shown, to:at, at:now, span:span, off:off };
+  else STOPVIEW.off = off;
+  const gliding = STOPVIEW.at > 0 && now - STOPVIEW.at < STOPVIEW.span;
+  const look = busLookOf(bus);
+  return stopViewSvg({ km:STOPVIEW.to, stops:stopsBack(info, MYSTOP_KM, STOP_KMS), place:MYSTOP.name,
+    from: gliding ? STOPVIEW.from : null, span: STOPVIEW.span,
+    here:here, sky:skyNow(), worn: look ? look.worn : [], paint: look ? look.paint : 'klasiko',
+    still: freshness(info.ts) === 'delayed' || !!(bus && bus.standing) });
+}
 function rideCardHtml(info, riding, bus){
-  // The stops between the bus and you, drawn as posts down the road
-  // (stopViewSvg), the bus coming up it or, on board, your stop coming up
-  // to the glass. The first of them is the "next stop" the card names.
+  // The stops between the bus and you, the first of them the "next stop"
+  // the card names.
   const between = stopsBetween(info, MYSTOP_KM, NAMED_STOPS);
   const n = info.stops;
   const state = rideState(info);
@@ -7627,39 +7510,6 @@ function rideCardHtml(info, riding, bus){
     BUZZED[id] = 1;
     try{ if (navigator.vibrate) navigator.vibrate([180, 90, 180]); }catch(e){}
   }
-  // Where the picture has the bus: how many stops away waiting, and on
-  // board how many km your stop still is, the road drawn at its length.
-  const at = riding ? info.km : stopsAway(info, MYSTOP_KM, STOP_KMS);
-  const now = Date.now(), same = STOPVIEW.id === id;
-  // On board the view shows the bus a lag behind, the feed and a poll more
-  // (12 s on the tracker, 24 s on the sharing tab, whose feed is slower), so
-  // the next position always comes before the view gets to the last one,
-  // and it reaches each position that long after the bus was there by its
-  // report's own time. So it goes at the bus's own pace, however late each
-  // report and each poll falls, and never stands while the bus goes on.
-  // Report times are the server's: this phone's clock is held against them
-  // by the smallest gap seen between a report's time and its drawing (off).
-  const lag = (slowFeed() ? SLOW_FEED_MS : STOP_RIDE_MS) + STOP_RIDE_MS;
-  const off = !isFinite(info.ts) ? (same ? STOPVIEW.off : 0) : same ? Math.min(STOPVIEW.off, now - info.ts) : now - info.ts;
-  const span = !riding ? STOP_GLIDE_MS : !isFinite(info.ts) ? lag : Math.max(1000, Math.min(2 * lag, info.ts + off + lag - now));
-  // Where the picture has the bus now, which mid-glide is part of the way
-  // there: on board at an even pace, and waiting near enough the glide's
-  // own curve (smoothstep). A new glide sets off from there.
-  const u = STOPVIEW.at ? Math.min(1, (now - STOPVIEW.at) / STOPVIEW.span) : 1;
-  const shown = STOPVIEW.from + (STOPVIEW.to - STOPVIEW.from) * (riding ? u : u * u * (3 - 2 * u));
-  // On board, a long way back, or further on from there than a glide may
-  // drive (as the picture has it), starts the view again where the bus is,
-  // drawn at once rather than driven.
-  if (!same || (riding && (at > STOPVIEW.to + RIDE_BACK_KM || at < shown - svReach(span)))) STOPVIEW = { id:id, from:at, to:at, at:0, span:0, off:off };
-  // On board, a few metres on or back is the GPS, not the bus: the view holds.
-  else if (riding ? at < STOPVIEW.to - RIDE_STILL_KM : Math.abs(STOPVIEW.to - at) > .0005) STOPVIEW = { id:id, from:shown, to:at, at:now, span:span, off:off };
-  else STOPVIEW.off = off;
-  const gliding = STOPVIEW.at > 0 && now - STOPVIEW.at < STOPVIEW.span;
-  const look = busLookOf(bus);
-  const art = stopViewSvg({ aboard:riding, f:STOPVIEW.to, km:STOPVIEW.to, stops: riding ? stopsBack(info, MYSTOP_KM, STOP_KMS) : null, place: MYSTOP.name,
-    from: gliding ? STOPVIEW.from : null, ago: gliding ? now - STOPVIEW.at : 0, span: STOPVIEW.span,
-    here: state === 'here', sky:skyNow(), worn: look ? look.worn : [], paint: look ? look.paint : 'klasiko',
-    still: freshness(info.ts) === 'delayed' || !!(bus && bus.standing) });
   const km = info.km < 0.5 ? 'under 500 m' : info.km < 10 ? info.km.toFixed(1) + ' km' : Math.round(info.km) + ' km';
   const dirWords = info.direction === 'south' ? '▼ Southbound' : '▲ Northbound';
   const which = info.label ? 'bus ' + escapeHtml(info.label) : '';
@@ -7670,16 +7520,17 @@ function rideCardHtml(info, riding, bus){
     ? '<span class="num">Next</span><span class="unit">stop is yours</span><span class="km">· ' + km + '</span>'
     : '<span class="unit">about</span><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'stop' : 'stops') +
       ' before yours</span><span class="km">· ' + km + '</span>';
-  const flag = state === 'here' ? (riding ? 'Bababa na!' : 'Sakay na!') : 'Malapit na!';
+  const flag = !state ? '' : '<div class="ride-flag' + (fresh ? ' fresh' : '') + '">' +
+    (state === 'here' ? (riding ? 'Bababa na!' : 'Sakay na!') : 'Malapit na!') + '</div>';
   const words = riding ? aboardWords(info) : myStopWords(info);
   const canBuzz = !!(navigator.vibrate);
   return '<div class="ride ' + (info.direction === 'south' ? 'sb' : 'nb') + (riding ? ' aboard' : '') + (state ? ' ' + state : '') + '">' +
       '<div class="ride-top">' + stopNameHtml('ride-name') + '<span class="ride-acts">' +
         (riding && !sharing ? '<button type="button" class="edit" onclick="leaveBus()">I got off</button>' : '') +
         '<button type="button" class="edit" onclick="openStopPicker()">Change</button></span></div>' +
-      // The flag sits on the picture, so the card is the same height with it.
-      '<div class="ride-art">' + art + (state ? '<div class="ride-flag' + (fresh ? ' fresh' : '') + '">' + flag + '</div>' : '') +
-        '<button type="button" class="ride-fold" onclick="toggleRoad()" aria-expanded="' + ROAD + '"><span class="rf-show">Show the road</span><span class="rf-hide">Hide</span></button></div>' +
+      // On board the flag sits on the picture, so the card keeps its height.
+      (!riding ? flag : '<div class="ride-art">' + rideArt(id, info, bus, state === 'here') + flag +
+        '<button type="button" class="ride-fold" onclick="toggleRoad()" aria-expanded="' + ROAD + '"><span class="rf-show">Show the road</span><span class="rf-hide">Hide</span></button></div>') +
       '<div class="ride-big" aria-hidden="true">' + big + '</div>' +
       // On board only the next stop: the way, the bus and how fresh are the
       // strip's and the status line's already (the maintainer, October 2026).

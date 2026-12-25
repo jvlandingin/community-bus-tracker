@@ -292,18 +292,14 @@ check(ride.length === 1 && ride[0].views.length === 1 && popupMark === S.markSvg
   ride[0].keys.length === 0 && ride[0].paint === 'klasiko' && ride[0].wanted.startsWith('<svg class="rideart" viewBox="' + S.RIDE_FRAMES.popup + '"'),
   'and it passes the place its town line is about, as a plain bus, framed as the popup frames it',
   ride.length ? ride[0].views.join(',') + ', ' + ride[0].paint : '');
-// The saved stop's picture, in the guide (waiting, and on board in the
-// sharing tab) and in the poster's and the briefing's example screen, which
-// are the same screen with the same numbers.
-const views = {};
-for (const f of ['how-to.html', 'flyer.html', 'for-operators.html']) views[f] = tool.stopviews(read(f), S);
-const viewStale = Object.keys(views).filter(f => views[f].some(v => v.current !== v.wanted));
-check(views['how-to.html'].length === 2 && views['flyer.html'].length === 1 && views['for-operators.html'].length === 1 && !viewStale.length,
-  'the saved stop\'s picture in the guide, the poster and the briefing is drawn by the tracker\'s own code, as it is now',
-  viewStale.length ? 'stale in ' + viewStale.join(', ') + ' (run node tools/make-pictures.js)' : Object.keys(views).map(f => f + ' ' + views[f].length).join(', '));
-check(views['how-to.html'].map(v => v.aboard).join(',') === 'false,true' && views['flyer.html'][0].f === views['for-operators.html'][0].f &&
-      !views['flyer.html'][0].aboard && !views['for-operators.html'][0].aboard,
-  'the guide draws it waiting and on board, and the poster and the briefing the same moment');
+// The saved stop's picture on board, in the guide's sharing tab, and on no
+// waiting card: the app draws none there since December 2026.
+const guideViews = tool.stopviews(read('how-to.html'), S);
+check(guideViews.length === 1 && guideViews[0].current === guideViews[0].wanted,
+  'the saved stop\'s picture in the guide is drawn by the tracker\'s own code, as it is now',
+  guideViews.length === 1 ? 'current or run node tools/make-pictures.js' : guideViews.length + ' pictures');
+check(['flyer.html', 'for-operators.html'].every(f => !/stopview|ride-art/.test(read(f)) && /<div class="ride nb/.test(read(f))),
+  'the flyer\'s and the briefing\'s waiting card has its words and no picture, as the app\'s');
 
 // Three of the showcase poster's four pictures are the tracker's own too: the
 // saved stop, a ticket and your bus, each as the tool draws it now. The
@@ -405,19 +401,15 @@ check(/rideStand\(STANDS\[b\.pub_id\], b\)/.test(pollFn) && /const stands = Obje
 // Standing is for the picture alone. Printed anywhere, "standing for 12
 // minutes" would be a driver's breaks timed on every rider's screen.
 const readers = html.split(/\n(?=(?:async )?function )/).filter(f => /\.standing\b/.test(f)).map(f => (/function (\w+)/.exec(f) || [])[1]).sort();
-const cardFn = (/function rideCardHtml\([^]*?\n\}/.exec(html) || [''])[0];
-check(readers.join(',') === 'clusterBuses,pollPositions,popupRide,rideCardHtml' && (cardFn.match(/\.standing\b/g) || []).length === 1 &&
+const cardFn = (/function rideArt\([^]*?\n\}/.exec(html) || [''])[0];
+check(readers.join(',') === 'clusterBuses,pollPositions,popupRide,rideArt' && (cardFn.match(/\.standing\b/g) || []).length === 1 &&
       /still: freshness\(info\.ts\) === 'delayed' \|\| !!\(bus && bus\.standing\)/.test(cardFn),
   'and it goes from the poll through the clustering to the two pictures, the popup\'s and the saved stop\'s, and nowhere else, so it is never put into words', readers.join(','));
 
 console.log('\n=== 9. the saved stop\'s picture ===');
-// stopViewSvg: the bus coming down the road to the shed, or on board your
-// stop coming up to the windscreen. Waiting, f is stopsAway()'s and there
-// is a post for every stop between; test-mystop.js holds that n stops
-// between is the step from just over n to n + 1, so n + .5 stands for n.
-// On board the road is drawn at its own length, in km.
+// stopViewSvg: on board, your stop coming up to the windscreen, the road
+// drawn at its own length, in km. Waiting has no picture (December 2026).
 {
-  const mid = n => n + .5;
   const plates = svg => (svg.match(/height="6\.72" rx="1\.44" fill="#(?:e39a1c|efe7da)"/g) || []).length;
   const golds = svg => (svg.match(/height="6\.72" rx="1\.44" fill="#e39a1c"/g) || []).length;
   // Every thing placed on the road: its depth now, the depth it glides from
@@ -443,52 +435,13 @@ console.log('\n=== 9. the saved stop\'s picture ===');
   };
   const slack = (P, ...ks) => ks.reduce((a, k) => a + .0005 / (k * k), 1e-6) / P.dz;
 
-  // ---- Waiting.
-  {
-    const P = S.SV_WAIT;
-    const counts = [0, 1, 2, 5, 6, 7, 12, 23, 47, 70].map(n => [n, plates(S.stopViewSvg({ f: mid(n) }))]);
-    check(counts.every(([n, got]) => got === n) && plates(S.stopViewSvg({ f: 0 })) === 0,
-      'waiting: a post for every stop still between, as many as the card counts, however many', counts.map(c => c[1]).join(','));
-    check([1, 2, 5, 23, 47].every(n => golds(S.stopViewSvg({ f: mid(n) })) === 1) && golds(S.stopViewSvg({ f: mid(0) })) === 0,
-      'waiting: one of them gold, the bus\'s next stop, and none when the next is yours');
-    const bus = f => things(S.stopViewSvg({ f })).filter(x => x.what === 'bus')[0].k;
-    const near = [60, 47, 40, 23, 12, 6, 5, 3, 2, 1.5, 1, .5, 0].map(bus);
-    check(near.every((k, i) => i === 0 || k > near[i - 1]), 'waiting: the bus grows at every step nearer, from as far off as the route goes',
-      near.map(k => k.toFixed(3)).join(' '));
-    // The fault this was drawn to fix: forty stops off looked like six.
-    check(bus(40) < bus(6) / 3 && bus(6) < bus(2) / 2, 'waiting: forty stops off is a speck, six is small and two is close, so the picture and the count agree',
-      `40: ${bus(40).toFixed(3)}, 6: ${bus(6).toFixed(3)}, 2: ${bus(2).toFixed(3)}`);
-    // Each stop one even step of depth, as along a real road. Depth is 1 / k,
-    // and k is drawn to three places, so far off it is known less exactly.
-    const posts = things(S.stopViewSvg({ f: 9.5 })).filter(x => x.what === 'post').map(x => x.k);
-    const even = posts.slice(1).every((k, i) => Math.abs(Math.abs(1 / k - 1 / posts[i]) - P.dz) <= slack(P, k, posts[i]) * P.dz);
-    check(posts.length === 9 && even, 'waiting: the posts stand an even step of depth apart',
-      posts.slice(1).map((k, i) => Math.abs(1 / k - 1 / posts[i]).toFixed(3)).join(' '));
-    const g = S.stopViewSvg({ f: 2.5, from: 3.5, ago: 400 }), same = S.stopViewSvg({ f: 2.5, from: 2.5 });
-    check(/class="sv-k sv-glide" style="transform:[^;]+;--from:translate\([^;]+\);animation-delay:-0\.40s"/.test(g) &&
-          !/sv-glide/.test(same) && !/sv-glide/.test(S.stopViewSvg({ f: 2.5 })) &&
-          /animation-delay:-1\.00s/.test(S.stopViewSvg({ f: 2.5, from: 3.5, ago: 99999 })),
-      'waiting: it glides from where it was, only when it was elsewhere, and a redraw carries the glide on');
-    // The road stands still: only the bus comes on, and a stop it has just
-    // passed fades as it goes by, on the glide's own clock.
-    const moving = things(S.stopViewSvg({ f: 1.6, from: 3.4, ago: 300 }));
-    check(moving.filter(x => x.k0 !== null).map(x => x.what).join(',') === 'bus' && moving.filter(x => x.gone).length === 2 &&
-          moving.filter(x => x.gone).every(x => x.what === 'post' && x.k0 === null),
-      'waiting: when a position arrives only the bus moves, and the two stops it passed fade behind it',
-      moving.map(x => x.what + (x.gone ? '-' : x.k0 !== null ? '>' : '')).join(' '));
-    check(!/sv-gone/.test(S.stopViewSvg({ f: 1.6 })) && !/sv-gone/.test(S.stopViewSvg({ f: 1.6, from: 1.9, ago: 300 })),
-      'and none fade when none were passed');
-    check([null, undefined, NaN, 'x', -3, 1e9].every(f => plates(S.stopViewSvg({ f })) === (f === -3 ? 0 : S.STOP_VIEW_MOST - 1)),
-      'waiting: a bus it cannot place is as far as the picture goes, and one past your stop is at it');
-  }
-
   // ---- On board: the road at its own length, in km, seen wide from the
   // front seat, 150 m of it in sight. These are how far back from S&R
   // Kawit its stops are, as stopsBack() has them.
   {
     const P = S.SV_ABOARD, gOf = k => (1 / k - P.z) / P.dz;
     const BACK = [.109, .471, .973, 1.4, 2.548, 3.116, 3.562, 4.02, 5.6, 7.9, 11.2];
-    const view = (km, more) => S.stopViewSvg(Object.assign({ aboard: true, km, stops: BACK }, more));
+    const view = (km, more) => S.stopViewSvg(Object.assign({ km, stops: BACK }, more));
     const inSight = km => BACK.filter(w => km - w > 0 && km - w <= S.SV_SEEN);
     const off = [.05, .2, .3, .5, 1.6, 12].map(km => {
       const posts = things(view(km)).filter(x => x.what === 'post'), want = inSight(km);
@@ -643,50 +596,47 @@ console.log('\n=== 9. the saved stop\'s picture ===');
     check(/&lt;b&gt;/.test(S.svStopKm(0, 70, 1.2, '<b>')) && !/<b>/.test(S.svStopKm(0, 70, 1.2, '<b>')) && S.svStopKm(0, 70, 1.2, '') === '' &&
           new RegExp('textLength="' + 52 * S.SV_SIGN + '"').test(S.svStopKm(0, 70, 1.2, 'Supercalifragilistic')),
       'written as text, never as markup, nothing without a name, and a word too long for the sign squeezed to fit');
-    check(!/<text/.test(view(2.9)) && !/<text/.test(S.stopViewSvg({ f: 2.5, place: 'One Ayala Terminal' })),
-      'and no words at all without a name, nor on the waiting picture');
+    check(!/<text/.test(view(2.9)), 'and no words at all without a name');
     const a = view(.4, { sky: 'night', worn: ['dice'], paint: 'dagat', here: true });
     check(a === view(.4, { sky: 'night', worn: ['dice'], paint: 'dagat', here: true }) &&
           a.startsWith('<svg class="stopview" viewBox="0 0 330 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">') &&
           !/\sid="|<text|https?:|url\(/.test(a),
       'on board: the same drawing for the same state, hidden from screen readers, with no ids, no words and nothing loaded');
     check(/^<svg class="stopview still"/.test(view(.4, { still: true })), 'on board: and what hangs there stands still when the bus does');
-    check([null, undefined, NaN, 'x'].every(km => { const v = S.stopViewSvg({ aboard: true, km, stops: BACK }); return plates(v) === 0 && pin(v); }) &&
-          plates(S.stopViewSvg({ aboard: true, km: .3 })) === 0,
+    check([null, undefined, NaN, 'x'].every(km => { const v = S.stopViewSvg({ km, stops: BACK }); return plates(v) === 0 && pin(v); }) &&
+          plates(S.stopViewSvg({ km: .3 })) === 0,
       'on board: a bus it cannot place leaves your stop on the horizon, and with no stops given there are no posts');
   }
-  // Sakay na, Bababa na: your sign lit; waiting, you wave the bus down.
-  const lit = svg => /r="20\.8" fill="#4f46b8" opacity="\.28"/.test(svg) || /r="19\.2" fill="#4f46b8" opacity="\.28"/.test(svg);
-  check(lit(S.stopViewSvg({ f: .3, here: true })) && !lit(S.stopViewSvg({ f: .3 })) && lit(S.stopViewSvg({ aboard: true, km: .05, here: true })),
+  // Bababa na: your sign lit.
+  const lit = svg => /r="19\.2" fill="#4f46b8" opacity="\.28"/.test(svg);
+  check(lit(S.stopViewSvg({ km: .05, here: true })) && !lit(S.stopViewSvg({ km: .05 })),
     'at the next stop your sign is lit', 'never before rideState() says so');
-  const arm = svg => (/M[\d.]+ [\d.]+V[\d.]+M[\d.]+ [\d.]+V[\d.]+(M[^"]+)" stroke="#3a2e2a" stroke-width="4\.2"/.exec(svg) || [])[1] || '';
-  check(arm(S.stopViewSvg({ f: .3, here: true })) !== arm(S.stopViewSvg({ f: .3 })) && arm(S.stopViewSvg({ f: .3 })) !== '',
-    'and waiting, you wave it down');
   // Dressed only as its sharer chose, which the card decides (busLookOf):
   // this draws what it is given and nothing when given nothing.
-  const dice = { wait: 'x="60.5" y="44" width="7"', aboard: 'x="150" y="48" width="12"' };
-  check(S.stopViewSvg({ f: 3.5, worn: ['dice'] }).includes(dice.wait) && !S.stopViewSvg({ f: 3.5 }).includes(dice.wait) &&
-        S.stopViewSvg({ aboard: true, km: 1, worn: ['dice'] }).includes(dice.aboard) && !S.stopViewSvg({ aboard: true, km: 1 }).includes(dice.aboard),
-    'the bus wears what it is given, from the front waiting and inside on board, and nothing when plain');
-  check(S.stopViewSvg({ f: 3.5, paint: 'dagat' }).includes('fill="' + S.BUS_PAINTS.dagat[3] + '"') &&
-        S.stopViewSvg({ aboard: true, km: 1, paint: 'dagat' }).includes('stroke="' + S.BUS_PAINTS.dagat[3] + '"') &&
-        S.stopViewSvg({ f: 3.5, paint: 'nonsense' }) === S.stopViewSvg({ f: 3.5 }),
-    'in its paint, outside waiting and on the dashboard on board, and an unknown paint is the plain one');
+  const dice = 'x="150" y="48" width="12"';
+  check(S.stopViewSvg({ km: 1, worn: ['dice'] }).includes(dice) && !S.stopViewSvg({ km: 1 }).includes(dice),
+    'the bus wears what it is given, seen from inside, and nothing when plain');
+  check(S.stopViewSvg({ km: 1, paint: 'dagat' }).includes('stroke="' + S.BUS_PAINTS.dagat[3] + '"') &&
+        S.stopViewSvg({ km: 1, paint: 'nonsense' }) === S.stopViewSvg({ km: 1 }),
+    'in its paint on the dashboard, and an unknown paint is the plain one');
   // The stylesheet runs the moving parts, so it must agree with the code.
   const rule = cls => (new RegExp('\\.stopview \\.' + cls + '\\{([^}]*)\\}').exec(html) || [])[1] || '';
-  const glideS = +((/animation:stopglide ([\d.]+)s var\(--ease-move\) both/.exec(rule('sv-glide')) || [])[1]);
-  const goneS = +((/animation:stopgone ([\d.]+)s/.exec(rule('sv-gone')) || [])[1]);
-  check(glideS * 1000 === S.STOP_GLIDE_MS && goneS * 1000 === S.STOP_GLIDE_MS && /setInterval\(pollPositions, 6000\)/.test(html) && S.STOP_RIDE_MS === 6000 &&
+  check(/setInterval\(pollPositions, 6000\)/.test(html) && S.STOP_RIDE_MS === 6000 &&
         !/@keyframes stopride|\.sv-ride\{|@property --v/.test(html) && /function rideFrame\(\)/.test(html) && /const RIDE_FPS = (\d+);/.test(html) &&
         +/const RIDE_FPS = (\d+);/.exec(html)[1] >= 20 && +/const RIDE_FPS = (\d+);/.exec(html)[1] <= 30,
-    'waiting glides in a second; on board the card moves the road itself, a few frames a second fewer than the screen', `glide ${glideS}s, fade ${goneS}s`);
-  // Nothing on the road runs on its own: what loops is the coach idling
-  // and the charm swinging from the mirror.
+    'the card moves the road itself, a few frames a second fewer than the screen');
+  // Nothing on the road runs on its own: what loops is the charm swinging
+  // from the mirror.
   const loops = [...html.matchAll(/\.stopview \.([\w-]+)\{[^}]*infinite/g)].map(m => m[1]).sort();
-  check(loops.join(',') === 'sv-rock,sv-swing' && !/@keyframes stoproad/.test(html) && /transform-origin:165px 26px/.test(rule('sv-swing')),
-    'nothing on the road moves on its own: what loops is the coach idling and the charm swinging from the mirror', loops.join(','));
-  check(/still \.sv-rock, \.stopview\.still \.sv-swing\{animation-play-state:paused;\}/.test(html),
-    'and both stop for a bus standing still');
+  check(loops.join(',') === 'sv-swing' && !/@keyframes stoproad/.test(html) && /transform-origin:165px 26px/.test(rule('sv-swing')),
+    'nothing on the road moves on its own: what loops is the charm swinging from the mirror', loops.join(','));
+  check(/\.stopview\.still \.sv-swing\{animation-play-state:paused;\}/.test(html),
+    'and it stops for a bus standing still');
+  // Waiting, the card is words: no picture is drawn and nothing moves.
+  const card = (/function rideCardHtml\([^]*?\n\}/.exec(html) || [''])[0];
+  check(/\(!riding \? flag : '<div class="ride-art">' \+ rideArt\(/.test(card) && (html.match(/\bstopViewSvg\(\{/g) || []).length === 1 &&
+        !/STOP_GLIDE_MS|SV_WAIT|svCoachFront|stopglide|stopgone/.test(html),
+    'waiting, the card has its words and its flag, and no picture');
 }
 
 console.log('\n=== 10. the trip\'s first window ===');

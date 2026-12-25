@@ -25,6 +25,19 @@ community and in the database, nowhere else. Refer to "the current share key".
 
 ---
 
+## 2026-12-25: The waiting picture comes off the saved stop's card
+
+Looking at the pictures of the three additions, the maintainer asked for the
+bus coming down the road to the shed to go: "It just adds clutter." The card
+keeps the stop's name, the count and distance, the next stop and the alert
+switch, and is little more than half as tall. The view through the windscreen, for a
+rider who says they are on the bus, stays: nothing else shows them their own
+stop coming. The flyer, the briefing and the guide lost it too, and the
+poster's tile shows the view on board instead. The PDFs were rendered again,
+which also brought the briefing's up to its page: it had missed the tips.
+
+---
+
 ## 2026-12-25: A reminder to share
 
 The third, and the one that goes at the real problem: buses only show when

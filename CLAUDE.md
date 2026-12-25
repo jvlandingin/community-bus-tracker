@@ -92,9 +92,9 @@ those five pages, and the picture on the guide's ticket, with `index.html`'s
 own code; run it after changing those words or the drawings. It also draws the
 guide's pictures of your bus, from the decorations and paint named in each
 `<!-- mybus keys=… paint=… -->` marker, the bus on the road in its popup, from
-`<!-- ride views=… sky=… -->`, and the saved stop's picture in the guide, the
-flyer, the briefing and the poster, from `<!-- stopview f=… sky=… -->` (or, on board,
-`stop=… at=…`, measured from `config.txt`). And it draws the
+`<!-- ride views=… sky=… -->`, and the saved stop's picture on board in the
+guide and the poster, from `<!-- stopview stop=… at=… sky=… -->`, measured
+from `config.txt`. And it draws the
 icon into `tools/app-icons.html`, from `<!-- appicon id=… -->`, and the small
 mark into every page's favicon and the Android app's status-bar and themed
 icons. `test-tokens.js`, `test-signboard.js` and `test-pictures.js` fail until
@@ -149,7 +149,7 @@ not the bus company's, and the app says the rest where it matters. On screen it 
 can be tried: a card opens the tracker's two tours (`#tour`, `#tour=share`),
 and it animates only what the app animates, with the app's keyframes, which
 `test-boot.js` section 8 compares: the one example bus under 45 seconds old
-breathes and rocks on the strip and the map, and the saved stop's road runs.
+breathes and rocks on the strip and the map.
 Every frame is a picture the app could show, because the chat image is a
 screenshot taken mid-loop; nothing moves on paper or for reduced motion.
 Under its steps a second, smaller QR code offers the Android app to whoever
@@ -260,16 +260,12 @@ Entirely client-side — no request, table or column was added — and measured
 along the checkpoint chain, never straight-line, because across the Tagaytay
 ridge hook a bus 1.2 km away as the crow flies is 3.5 km by road. Stops in
 between are counted by projecting them onto the chain, never by `config.txt`
-order, which is merged from two posters and is not route order. **The card
-draws the bus coming** (October 2026, the maintainer's choice over a line of
-dots that looked the same however near the bus was): down the road to the
-shed you wait at, or on board your stop's sign coming up to the windscreen
-(`stopViewSvg()`), dressed by `busLookOf()`, the popup's rule. Waiting, a
-post stands for every stop between, however many, each one even step of
-depth by `stopsAway()`, so forty stops off is a speck at the end of a long
-road and never looks like six, and the bus glides only when a position
-arrives and never creeps between them, because a picture that moved on its
-own would be a guess at an arrival. On board the road is drawn at its real
+order, which is merged from two posters and is not route order. **On
+board, the card draws your stop coming up to the windscreen**
+(`stopViewSvg()`, October 2026), dressed by `busLookOf()`, the popup's rule;
+waiting, it is words alone, the count, the distance, the next stop and the
+flag. It had a picture there too, the bus coming down the road to a shed,
+until the maintainer had it taken off as clutter (December 2026). The road is drawn at its real
 length (`stopsBack()`, in km) and seen wide from the front seat, about 150 m
 of it, so what is close rushes past (the maintainer's ask, October 2026,
 even at a sign at a time or none): a green sign every 100 m with the km
@@ -822,10 +818,8 @@ page still loads nothing, and that its copied `:root` tokens still match
 
 The guide also redraws the sharing tab in trip mode, the salamat ticket, a
 bus's popup (`busPopupHtml()`) and the saved stop's card, so changing any of
-them means changing `how-to.html` in the same commit. The card's picture is
-drawn into the guide, the flyer and the briefing by `tools/make-pictures.js`;
-on paper the flyer and the briefing draw it small, beside the count, because
-full width it pushed both onto another sheet. The tour points at the real page instead of
+them means changing `how-to.html` in the same commit. The card's
+picture on board is drawn into the guide by `tools/make-pictures.js`. The tour points at the real page instead of
 a copy, so it cannot go stale that way, but a step whose element is renamed or
 removed rings nothing: `test-tour.js` fails if a step's selector stops matching
 the page.
@@ -838,7 +832,7 @@ changing those screens means re-rendering it; a control renamed or moved
 off the screen makes that step fail with its name rather than tap something
 else. Every request the page makes is answered by the script, never by the
 database, and the page is the commit's but for its pace: the saved stop's
-picture glides for one of the film's half-second polls, at an even pace,
+picture on board keeps pace with the film's half-second polls,
 and the sharing phone sends its position that often, so the buses come on
 smoothly (`filmPage()`). It carries no "demo" label and one caption says coins, both the
 maintainer's decision (October 2026), and its only sounds are the

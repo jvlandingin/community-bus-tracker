@@ -32,9 +32,8 @@ company's name or initials, for the same reason.
   each, for a sharer's first few trips. The app can also remind a sharer to
   share, on the days and at the times they pick.
 - **Your own stop:** save the stop you wait at and the card under the map
-  draws the next bus coming down the road to your stop, with a post for every
-  stop still between them, or on board your stop coming up to the windscreen —
-  *about 5 stops before yours · 3.0 km* — measured along the road
+  says how far the next bus still is — *about 5 stops before yours · 3.0 km* —
+  and on board draws your stop coming up to the windscreen. It is measured along the road
   rather than as the crow flies. Two stops out it says **Malapit na!**, and
   **Sakay na!** when yours is next; phones that can vibrate can buzz once,
   and the Android app can alert you with the phone locked.

@@ -815,41 +815,21 @@ the dots was that the card looked the same however near the bus was: eight
 dots and one were the same line, and nothing moved but a dot dropping off.
 Of the sketches tried, a side view of the road, a view down it and a mix of
 the two, they chose the view down the road (`stopViewSvg()`, in the tested
-PICTURES block). Waiting, you stand at a shed and the bus grows as it comes
-down the road towards you, on its own side, with a post at the roadside for
-every stop still between and the bus's next stop's in gold; at Sakay na your
-sign lights and you wave it down. On board, you look out of the windscreen
-past what hangs from the mirror, and your stop's sign grows up the road on
-the right, the side the bus pulls in on, with the posts before it. It is the
-one working screen with a picture, by that decision: the rule that pictures
-go only where the screen would be empty still holds everywhere else.
+PICTURES block): the bus coming to the shed you wait at or, on board, your
+stop's sign growing up the road past what hangs from the mirror, on the
+right, the side the bus pulls in on, with the posts before it.
 
-- **Waiting, every stop, one step of depth each** (changed October 2026,
-  below). A post stands for every stop still between, however many, so the
-  picture and the count agree: `stopsAway()`, in the MY STOP block, says how
-  many stops away the bus is, just over n with n stops between and up to
-  n + 1, the step being the card's own count (`test-mystop.js` section 11),
-  and inside a step by the road, so every position that arrives moves it,
-  which the dots never did. A thing g stops up the road is drawn at depth
-  z + 0.6 g, so the posts recede as posts along a real road do: two stops
-  away the bus is close, six and it is small, forty and it is a speck at the
-  end of a long line of them. The posts are the counted stops, as the dots
-  were (`test-pictures.js` section 9).
-- **Waiting, it moves when a position does, and only then.** The bus glides
-  from where it was drawn to its new place in a second (`STOP_GLIDE_MS`, the
-  `stopglide` animation) and stands there until the next position. It never
-  creeps between them: a picture that moved on its own would be a guess at
-  when the bus arrives, which the card has never made, and one that moved
-  at the bus's pace would show riders how fast a bus they are not on is
-  going. The card is redrawn every few seconds, so a redraw on the way
-  carries the glide on with a negative delay rather than restarting it, and
-  a position that lands mid-glide starts from where the bus is drawn at
-  that moment. The perspective is built so that CSS can glide it:
-  everything on the road is drawn once at depth 1 and placed by
-  `translate(vanishing point) scale(k)`, and a thing's place on the screen
-  is linear in k, so interpolating the transform is the right path in
-  depth. A stop the bus has just passed fades as it goes by (`stopgone`, on
-  the glide's clock).
+**Waiting, it draws nothing** (December 2026). Seeing the card again beside
+a stop for each direction, the maintainer had the waiting picture taken off:
+"It just adds clutter." The count, the distance and the next stop say what it
+said, in little more than half the height, and the bus itself is on the strip and the map
+just above. Its flag (Malapit na, Sakay na) has a line under the stop's name.
+With the picture went `stopsAway()`, which measured its steps, the coach seen
+head on (`svCoachFront()`) and the one-second glide between positions. On
+board the picture stays: nothing else on the page shows a rider their own
+stop coming. It is the one working screen with a picture; the rule that
+pictures go only where the screen would be empty holds everywhere else.
+
 - **On board, the road at its own length, seen wide from the front seat**
   (changed October 2026, below). The picture works in km: how far your
   stop still is (`info.km`) and how far back from it every stop before it
@@ -911,7 +891,7 @@ go only where the screen would be empty still holds everywhere else.
   costs what the glide did. It is on the move while positions keep coming
   and still when they stop, behind the bus and never ahead of it, so it
   guesses nothing. Its pace is therefore the
-  bus's, which the waiting card and the popup never show; on board the one
+  bus's, which the popup never shows; on board the one
   looking is on that bus, and feels its speed anyway. A few metres on or
   back is the GPS and moves nothing (`RIDE_STILL_KM`, `RIDE_BACK_KM`), and a
   jump back, or further on from where the view has the bus than a bus at
@@ -934,35 +914,21 @@ go only where the screen would be empty still holds everywhere else.
   when the bus stands still or has gone quiet, by the signal the popup uses
   (`rideStand()`, `freshness()`).
 - **Dressed as the popup dresses it** (`busLookOf()`, shared with
-  `popupRide()`): a coming bus as its sharer dressed it only if they chose to
-  show it, a sharer's own bus as they dressed it, plain otherwise. Waiting it
-  is seen from the front, a second drawing of the coach (`svCoachFront()`)
-  wearing what a front shows; on board, from inside, what hangs there or sits
-  on the dashboard. What is only on a bus's side (the mural, the map, the
-  sunrise, the exhaust) shows from neither, as on a real one.
+  `popupRide()`): a bus as its sharer dressed it only if they chose to
+  show it, a sharer's own bus as they dressed it, plain otherwise. It is seen
+  from inside: what hangs there or sits on the dashboard.
 - **The sky is the clock's** (`skyNow()`), as in the popup; **the flag sits on
   the picture**, so the card is the same height with Malapit na and without;
   and the bus's number moved from the caption under the dots to the line
   under the count ("bus 98018", "your bus 98018").
 
-The cost is height: the card went from about 230 px to about 290 px on a
-phone. On a wide screen the picture is cut rather than grown past 200 px,
-from the sky down waiting and at both edges on board.
+On a wide screen the picture is cropped top and bottom rather than grown
+past 200 px.
 
-**Then it drew every stop** (October 2026). The maintainer found two things
-wrong with the picture as first shipped. It held the last six stops only, so
-a bus 47 stops away was drawn at the horizon behind five posts, the same
-picture as a bus six away, and waiting or on board the card said "about 47
-stops" under a bus that looked a few stops off. And on board the road's
+**The road is drawn at its real length** (October 2026). As first shipped
+the picture held the last six stops only, evenly spaced, and the road's
 dashes ran past at the popup's decorative pace while the posts beside them
 stood still until the next position, as though the stops were riding along.
-Both came from the first version's choices: six steps spaced evenly down
-the screen, and a road that moved on its own. Waiting, every stop between is
-now a post and each is one step of depth, so the line of them is as long as
-the count; far off, the bus is a speck at the end of the road. Every post is
-drawn, up to `STOP_VIEW_MOST` (80, more than the route has), which is about
-16 KB of picture at 47 stops, and beyond about twenty they run together into
-a fine line at the horizon, as they would along a real road.
 
 On board it took a second round. Putting the dashes on the road with the
 posts, one stop to a step, made the two agree, but a bus covers about a
@@ -975,9 +941,7 @@ a near one comes up and goes by, as from a real bus. To move while the bus
 moves without guessing, the view follows the positions a poll behind,
 which gives it the bus's pace; the rule against a picture moving with the
 bus's speed is kept for every rider who is not on that bus (see "Rules
-revisited"). The waiting card keeps its stop-per-step picture: its camera
-stands still, so it never had the problem, and at real length a bus forty
-stops off would be nothing at all.
+revisited").
 
 Seen from 1.2 km off, a bus's real pace barely moved the road, and the
 maintainer found it far too slow. Their answer was signs: one every 100 m
@@ -2227,7 +2191,8 @@ buses, mostly it did, and five things did not, all changed at their word:
 
 The flyer and the briefing drew the headline with its line, so they lost it
 too, and their PDFs and the chat image were rendered again; the chat image
-is 1807 points tall now, to end where it did. The guide's map figure lost the
+is 1807 points tall now, to end where it did (1597 since December 2026,
+when its saved stop lost its picture). The guide's map figure lost the
 line as well, which moved the five numbered dots: measured again, and the
 figure is now the same height at every width. Left with the maintainer: the
 header's second line, "WONDERFUL TRANSPORT · COMMUNITY LIVE TRACKER ·
@@ -2392,14 +2357,13 @@ would.
 
 **The page's pace is the film's own.** The page polls twice a second in
 the film rather than every six, so the buses move in small steps. Two
-things in the page are paced for the slower feed. The saved stop's picture
-glides to each new position in a second, easing in and out, so it started
-and stopped twice a second. The sharing phone sends its position at most
+things in the page are paced for the slower feed. On board, the saved
+stop's picture runs a feed and a poll behind the bus. The sharing phone sends its position at most
 every five seconds, so on board the card stood still and then jumped to
 Bababa na!. The maintainer asked for both to move smoothly, for
 presentation. So the copy of `index.html` the film is served (`filmPage()`
-in `render.js`) glides for one poll at an even pace, on the sharing tab
-too, whose slower feed the film's poll stands in for, and lets the phone
+in `render.js`) paces it by the film's own polls, on the sharing tab
+too, whose slower feed they stand in for, and lets the phone
 send a little oftener than the film polls. The sharer opens the road on
 the card in the trip's interlude, off camera, since on the sharing tab it
 starts folded. Nothing else in the page

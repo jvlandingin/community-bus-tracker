@@ -22,6 +22,7 @@ new Function('S', hav + prog + mine +
   'S.haversineKm=haversineKm;S.namedStopKms=namedStopKms;S.stopsBetween=stopsBetween;S.rideState=rideState;' +
   'S.aboardBus=aboardBus;S.aboardInfo=aboardInfo;S.aboardWords=aboardWords;S.stopsAway=stopsAway;S.stopsBack=stopsBack;' +
   'S.makeStopGuard=makeStopGuard;S.stopGuardUpdate=stopGuardUpdate;S.STOP_ARM_KM=STOP_ARM_KM;S.STOP_REACHED_KM=STOP_REACHED_KM;S.AT_STOP_KM=AT_STOP_KM;' +
+  'S.stopsRead=stopsRead;S.stopsSplit=stopsSplit;S.stopsKeep=stopsKeep;S.stopsWith=stopsWith;S.stopsWithout=stopsWithout;S.stopWayNow=stopWayNow;S.getOffWay=getOffWay;S.otherWay=otherWay;' +
   'S.placeWords=placeWords;S.parsePlaces=parsePlaces;S.placeIndex=placeIndex;S.stopSearch=stopSearch;S.PLACE_KM=PLACE_KM;S.PLACE_HITS=PLACE_HITS;')(S);
 
 const txt = fs.readFileSync(path.join(ROOT, 'config-template.txt'), 'utf8').split(/\r?\n/);
@@ -469,6 +470,44 @@ console.log('\n=== 13. searching: the stops, and the places along the route that
   check(S.parsePlaces('# a note\n\nOnly a name\nNo|place|here\nGood|14.1|120.9|Imus\n|14|120').map(p => p.name + '/' + p.town).join() === 'Good/Imus',
     'a line that is not a place is passed over, never a throw');
   check(S.stopSearch('anything', [], []).places.length === 0 && S.placeIndex([], []).length === 0, 'and nothing to search finds nothing');
+}
+
+console.log('\n=== 14. a stop for each direction ===');
+{
+  const home = { name: 'Javalera', lat: 14.2575, lng: 120.9164 }, work = { name: 'One Ayala', lat: 14.5492, lng: 121.0280 };
+  const J = x => JSON.stringify(x);
+  const one = S.stopsRead(home), two = S.stopsRead({ north: home, south: work });
+  check(J(one.north) === J(home) && J(one.south) === J(home) && !S.stopsSplit(one),
+    'a stop saved before there were two is that stop both ways');
+  check(J(S.stopsKeep(one)) === J(home), 'and is written back in the shape it always had');
+  check(S.stopsSplit(two) && J(S.stopsKeep(two)) === J({ north: home, south: work }), 'two are kept as two');
+  check([null, 'x', {}, { name: 'x' }, { name: 'x', lat: null, lng: 1 }, { name: 3, lat: 1, lng: 1 }].every(x => S.stopsRead(x) === null),
+    'anything else is no saved stop, never a throw');
+  check(J(S.stopsRead({ north: home, south: { name: 'cut' } }).south) === J(home), 'half of a pair stands for both');
+  check(J(S.stopsRead({ ...home, extra: 'x' }).north) === J(home), 'nothing but a name and a point is read back');
+
+  check(!S.stopsSplit(S.stopsWith(null, home, 'south')), 'with nothing saved yet, a stop is for both ways');
+  check(J(S.stopsWith(one, work, 'south')) === J({ north: home, south: work }), 'one way changed leaves the other alone');
+  check(!S.stopsSplit(S.stopsWith(two, work, 'both')) && S.stopsWith(two, work, 'both').north.name === 'One Ayala', 'both ways replaces both');
+  check(one.south.name === 'Javalera' && two.north.name === 'Javalera', 'and what was there is never changed underneath');
+  check(J(S.stopsWithout(two, 'south')) === J({ north: home, south: home }) && S.stopsWithout(two, 'both') === null && S.stopsWithout(one, 'north') === null,
+    'taking one of two away leaves the other both ways; taking the only one leaves none');
+
+  check(S.stopWayNow('south', 'north', 7) === 'south', 'the direction filter says which of the two is shown');
+  check(S.stopWayNow('all', 'south', 7) === 'south', 'then the one tapped this visit');
+  check(S.stopWayNow('all', null, 7) === 'north' && S.stopWayNow('all', null, 11) === 'north' && S.stopWayNow('all', null, 12) === 'south',
+    'then the clock: north in the morning, south from noon');
+
+  // Riding north from home: the stop picked on board is where they get off,
+  // and where they will wait for the ride back.
+  const at = kmOf('Javalera'), off = kmOf('New Imus City Hall');
+  check(S.getOffWay(null, 'north', at, null) === 'both', 'on board with nothing saved, a stop is for both ways');
+  check(S.getOffWay(one, 'north', at + 0.1, at) === 'south' && S.getOffWay(one, 'north', off, at) === 'south',
+    'the stop they got on at stays theirs going north; the new one is where they get off');
+  check(S.getOffWay(one, 'south', at - 3, at) === 'north' && S.getOffWay(one, 'south', at, at) === 'north', 'and the same going south');
+  check(S.getOffWay(one, 'north', at, off) === 'both', 'a stop still ahead was the one to get off at, so changing it changes it both ways');
+  check(S.getOffWay(two, 'north', at, off) === 'south' && S.getOffWay(two, 'south', off, at) === 'north', 'with two saved, getting off is the other way\'s stop');
+  check(S.getOffWay(one, 'north', null, at) === 'both' && S.getOffWay(one, 'north', NaN, at) === 'both', 'a bus that cannot be placed changes nothing about which is which');
 }
 
 console.log(fail ? `\n${fail} FAILED` : '\nALL PASS');

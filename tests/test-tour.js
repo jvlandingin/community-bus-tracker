@@ -194,7 +194,7 @@ check(/>PRACTICE</.test(html.slice(html.indexOf('id="walkBubble"'), html.indexOf
   'and every bubble carries a PRACTICE tag');
 // What is set aside on the way in is put back on the way out.
 const save = fn('walkSave'), end = fn('endWalk');
-for (const [k, v] of [['stop', 'MYSTOP'], ['aboard', 'ABOARD'], ['follow', 'FOLLOW'], ['filter', 'setFilter'], ['tab', 'switchTab'], ['dir', 'pickDir']]) {
+for (const [k, v] of [['stop', 'MYSTOPS'], ['aboard', 'ABOARD'], ['follow', 'FOLLOW'], ['filter', 'setFilter'], ['tab', 'switchTab'], ['dir', 'pickDir']]) {
   check(new RegExp('\\b' + k + ':').test(save) && new RegExp(v + '\\b').test(end), `the reader's ${k} is kept aside and put back`);
 }
 check(/function busesNow\(\)/.test(pageSrc) && /clusterBuses\(busesNow\(\)\)/.test(fn('renderBuses')) && /clusterBuses\(busesNow\(\)\)/.test(fn('focusBus')),

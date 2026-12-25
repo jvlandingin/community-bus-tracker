@@ -37,7 +37,8 @@ company's name or initials, for the same reason.
   rather than as the crow flies. Two stops out it says **Malapit na!**, and
   **Sakay na!** when yours is next; phones that can vibrate can buzz once.
   Pick from the route's own stop list, type a place along the route that is
-  not on it (*Jollibee Imus*), or drop a pin. There is also an opt-in ➤
+  not on it (*Jollibee Imus*), or drop a pin. Going both ways, save one for
+  each direction and switch with a tap. There is also an opt-in ➤
   control on the map that shows where you are. **All of this stays on your
   phone**: the stop is saved in the browser, the distance is worked out on the
   device from positions the page already has, and nothing about a person

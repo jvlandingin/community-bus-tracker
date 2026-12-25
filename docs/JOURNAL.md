@@ -25,6 +25,22 @@ community and in the database, nowhere else. Refer to "the current share key".
 
 ---
 
+## 2026-12-25: A stop for each direction
+
+The first of three additions the maintainer asked for from a list of what the
+app still needs ("build all then share pictures"). It had been planned since
+October: people wait at one stop in the morning and another in the evening.
+Saving both adds nothing to the screen until there are two, because that same
+day the maintainer had called the sightings box clutter. Found on the way: on
+a bus, the stop you get off at is the one you wait at going home, so with two
+saved a sharer's trip now ends at the right one in both directions.
+
+**A guess to check with riders:** with two stops the card shows the
+northbound one before noon and the southbound one after. Right for people who
+live in Cavite and work in Makati; everyone else taps once a visit.
+
+---
+
 ## 2026-11-07: Anyone can report a tip
 
 The maintainer: "admin or anyone should be able to report". Organizers could

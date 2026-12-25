@@ -719,6 +719,52 @@ function run(page, include, label, configText, setup) {
     ok.w.fetch = passOn;
   }
 
+  // A stop for each direction (December 2026): asked for only once there is
+  // one saved, kept under the same key, shown one at a time.
+  {
+    const $ = id => ok.d.getElementById(id), hid = id => $(id).classList.contains('hidden');
+    const kept = () => JSON.parse(ok.w.localStorage.getItem('wt-mystop'));
+    const at = busCp, to = cpAt(6);
+    ok.w.clearMyStop();
+    ok.w.openStopPicker();
+    check(hid('stopWay'), 'the first stop saved is just a stop: nobody is asked which way');
+    ok.w.setMyStop('Home', at.lat, at.lng);
+    check(kept().name === 'Home' && !stopBar.querySelector('.ways'), 'one stop is kept and shown as it always was');
+    ok.w.openStopPicker();
+    check(!hid('stopWay') && $('stopWay-both').getAttribute('aria-pressed') === 'true' && $('clearStopBtn').textContent === 'Remove my stop',
+      'with one saved, the picker offers one for each direction, set to both ways');
+    $('stopWay-south').click();
+    ok.w.setMyStop('Work', to.lat, to.lng);
+    const ways = [...stopBar.querySelectorAll('.ways .way')];
+    check(kept().north.name === 'Home' && kept().south.name === 'Work' && Object.keys(kept()).join() === 'north,south',
+      'a stop picked for one way leaves the other alone, both under the one key', JSON.stringify(kept()));
+    check(ways.length === 2 && ways[1].classList.contains('on') && /Work/.test(ways[1].textContent),
+      'the card names both, and shows the one just picked', ways.map(w => w.textContent).join(' | '));
+    ways[0].click();
+    check(stopBar.querySelector('.way.on').textContent.includes('Home') && ok.w.sessionStorage.getItem('wt-way') === 'north',
+      'tapping the other shows it, for this visit only');
+    const south = { id: 's1', lat: cpAt(3).lat, lng: cpAt(3).lng, direction: 'south', ts: Date.now() };
+    ok.w.renderMyStop([south]);
+    check(/heading your way/.test(stopBar.textContent), 'a southbound bus is not one to wait for at the northbound stop');
+    ok.w.setFilter('south');
+    check(stopBar.querySelector('.way.on').textContent.includes('Work'), 'the direction filter takes the card with it');
+    ok.w.showStopFor('north');
+    check(ok.w.eval('dirFilter') === 'north', 'and tapping the other stop takes the filter with it');
+    ok.w.setFilter('all');
+    // On a bus going north the stop is where the ride back starts.
+    ok.w.eval("ABOARD = 'n1'");
+    ok.w.renderMyStop([{ id: 'n1', lat: cpAt(3).lat, lng: cpAt(3).lng, direction: 'north', ts: Date.now() }]);
+    check(/Work/.test(stopBar.querySelector('.ride-name').textContent) && !stopBar.querySelector('.ways') && ok.w.eval('MYSTOP.name') === 'Work',
+      'on a northbound bus the card counts to the southbound stop, where the rider gets off');
+    ok.w.eval('setAboard(null)');
+    ok.w.openStopPicker();
+    ok.w.pickWay('south');
+    check($('clearStopBtn').textContent === 'Remove this stop', 'with two saved, the button removes the one being picked');
+    ok.w.clearMyStop();
+    check(kept().name === 'Home', 'and the other is the stop for both ways again');
+    ok.w.eval("STOP_WAY = null"); ok.w.sessionStorage.removeItem('wt-way');
+  }
+
   ok.w.clearMyStop();
   check(ok.w.localStorage.getItem('wt-mystop') === null,
     'removing the stop deletes it rather than blanking it');

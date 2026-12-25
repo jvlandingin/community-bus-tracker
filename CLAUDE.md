@@ -300,6 +300,14 @@ trip, and any one thing moving keeps it redrawing; a dot breathing all trip
 cost more battery than the rest of the screen together
 (`docs/ARCHITECTURE.md`, "What it costs to keep moving").
 
+**The saved stop can be one for each direction** (December 2026): `MYSTOPS`
+is `{north, south}`, the same stop twice for most people, still kept as the
+one `wt-mystop`; `MYSTOP` is whichever the page is about now (`stopNow()`).
+The picker asks which way only once a stop is saved, and with two the card's
+heading is both names, one tap apart. On a bus the stop is the *other* way's,
+where the rider gets off and waits to go home (`getOffWay()`). Nothing is
+added to the screen for a rider with one. `test-mystop.js` section 14.
+
 **The saved stop can be a place that is not a stop** (October 2026, the
 maintainer's "what if it's not listed?"). From two letters typed, the picker
 also searches about 4,300 named places along the route (chains, banks,

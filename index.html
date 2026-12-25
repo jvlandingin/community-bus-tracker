@@ -600,6 +600,16 @@
     content:''; display:inline-block; width:8px; height:8px; margin-right:6px; vertical-align:1px;
     border-radius:50%; background:var(--mine); box-shadow:0 0 0 2px var(--mine-soft);
   }
+  /* Waiting with a stop each way: both names, the one the card is about in
+     the reader's own colour and the other one tap away. */
+  .ways{flex:1 1 auto; min-width:0; display:flex; gap:4px;}
+  .way{
+    flex:0 1 auto; min-width:64px; min-height:34px; padding:0 9px; border-radius:var(--r-s); border:1.5px solid transparent;
+    background:transparent; color:var(--muted); cursor:pointer; text-align:left;
+    font-family:inherit; font-size:var(--fs-cap); font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .way.on{flex-shrink:0; max-width:calc(100% - 68px); background:var(--mine-soft); border-color:var(--mine); color:var(--mine-ink);}
   .ride-acts{flex:0 0 auto; display:flex; gap:6px;}
   .ride .edit{
     flex:0 0 auto; min-height:34px; padding:0 12px; border-radius:var(--r-s);
@@ -2021,7 +2031,7 @@
       <h4 class="ok">If you're just watching the map</h4>
       <p>The app never asks for your location on its own, and you can use the whole map without ever giving it. No account, no name, no phone number. We can't see who is watching.</p>
       <p>Two things can use your location if <b>you</b> ask them to, and neither one sends it anywhere: the location button on the map, which draws a dot where you are, and “Use my current location” in the stop picker, which finds the nearest stop to you. Both work entirely inside your phone. <b>Your location is never transmitted, never stored on our side, and no other visitor can see it.</b> The dot switches itself off when you close the page or the app.</p>
-      <p>If you save a stop, the stop is kept on your device and the distance to the bus is worked out there too — the page already knows where the buses are, so nothing extra is asked of the server and nothing about you is sent to it. Searching for a stop or a place happens on your phone as well: the list of places along the route comes whole from this site, so <b>what you type is never sent</b>. If you tell a bus's popup “I'm on this bus”, the card follows that bus to your stop instead; which bus you picked is kept only until you close the page or the app, and is never sent either. Nor is how far you rode it, which your phone works out to decide one thing: when you tap “I got off” after riding at least a kilometre, and that bus's sharer accepts tips, you are asked if you want to say thanks with a tip. Your phone asks our server for that one bus's QR or number to show you, and nothing more. If you pay it, you pay it in your own payment app, like any QR; <b>this app never learns whether you did, or how much</b>.</p>
+      <p>If you save a stop, or one for each direction, it is kept on your device and the distance to the bus is worked out there too — the page already knows where the buses are, so nothing extra is asked of the server and nothing about you is sent to it. Searching for a stop or a place happens on your phone as well: the list of places along the route comes whole from this site, so <b>what you type is never sent</b>. If you tell a bus's popup “I'm on this bus”, the card follows that bus to your stop instead; which bus you picked is kept only until you close the page or the app, and is never sent either. Nor is how far you rode it, which your phone works out to decide one thing: when you tap “I got off” after riding at least a kilometre, and that bus's sharer accepts tips, you are asked if you want to say thanks with a tip. Your phone asks our server for that one bus's QR or number to show you, and nothing more. If you pay it, you pay it in your own payment app, like any QR; <b>this app never learns whether you did, or how much</b>.</p>
       <p>One thing is counted automatically, and it is worth saying plainly: while this page is open it sends a random ID every minute, so the organizer, and anyone sharing a bus, can see <b>how many</b> devices have the map open right now — a single number, nothing more. The ID is made up fresh by this tab, it isn't linked to you, your phone or anything else you do here, and it is <b>deleted three minutes after you close the page</b>. There is no way to go from that number back to a person, and no record of it is kept afterwards.</p>
       <p>One more thing can leave your device, and only if you tap it: <b>Salamat</b>, on a bus, to thank whoever is carrying the phone. What's stored is a scrambled value that can't be traced back to you, can't be matched against anything else here, and exists only so a second tap on the same bus isn't counted twice — not your ID, not your location, not which bus you're on. <b>It is deleted the moment that trip ends.</b> Only the person sharing that bus can see the number. On our side it never adds up across trips: <b>no running total is kept for any driver or any bus on the server.</b> The sharer's own phone adds theirs up for their bus in My tickets, and that never leaves it.</p>
       <p>And one more, also only if you tap it: <b>Not a real bus?</b>, on a bus, <b>Wrong?</b>, on a sighting, or <b>Report</b>, on a sharer's tip number or QR, to tell the organizer something looks wrong. It is stored the same scrambled way as Salamat, so it can't be traced back to you and a second tap isn't counted twice. <b>Only the organizer sees how many</b>, not the sharer and not other riders, and it is deleted when that trip ends or the sighting expires. Nothing happens on its own: the organizer looks and decides.</p>
@@ -2061,7 +2071,7 @@
 
       <h4>Why you can trust this</h4>
       <p>This is a free community tool with no ads, nothing to sell, and no analytics beyond the single live count above — no profiles, no cookies, no third-party trackers. There is no business model that needs your data. There is simply nothing collected worth stealing. What is sent travels encrypted, over HTTPS.</p>
-      <p>Eight small things are remembered on your own device, and nowhere else: whether this phone has been shown around yet, by the guide or the tour (so the dot on the guide button and the “New here?” note stop showing), your light or dark theme choice, the stop you saved, if you saved one, the tickets you chose to keep, if you kept any, your bus, if you have shared or finished a tour, the trip you are sharing, while you share it, your tip QR or number, while “Accept tips?” is on, and whether you turned Low data on or off. All eight stay in your browser or the app and are not linked to anything; the QR goes only with your bus's position, as above, and the rest are never sent anywhere. The Android app keeps a ninth: the key or PIN you entered to share, so you need not type it every trip. It goes to our server only to check it when you share, as it does in a browser, and it is deleted when it stops working.</p>
+      <p>Eight small things are remembered on your own device, and nowhere else: whether this phone has been shown around yet, by the guide or the tour (so the dot on the guide button and the “New here?” note stop showing), your light or dark theme choice, the stop you saved, or one for each direction, if you saved any, the tickets you chose to keep, if you kept any, your bus, if you have shared or finished a tour, the trip you are sharing, while you share it, your tip QR or number, while “Accept tips?” is on, and whether you turned Low data on or off. All eight stay in your browser or the app and are not linked to anything; the QR goes only with your bus's position, as above, and the rest are never sent anywhere. The Android app keeps a ninth: the key or PIN you entered to share, so you need not type it every trip. It goes to our server only to check it when you share, as it does in a browser, and it is deleted when it stops working.</p>
       <p>Your bus is the coach your trips decorate in My tickets, and it is <b>totals and choices, never a diary</b>: how many trips you shared, how many of them were first on the map, end to end, before 5 AM or after dark, which directions, which places on the route, whether you finished each tour, your time on the map and the salamat you received in all, and how many weeks in a row you have shared, with the week of your last trip to count it from; and the spare parts it has (the app's own points, drawn as a nut: never bought with money, never sent), what they got, which paint and accessories it wears, whether you show it to riders, and, for the cap of three earning trips a day, the day of your last one. Totals, never a list: no clock times and no bus numbers, so it can say how much you have shared and the last day you did, but never a timetable of when you worked. The trip you are sharing is kept so that a page that reloads or closes mid-trip can carry on with the same bus, or still give you its ticket: when it started, roughly where it began and last was on the route, and the trip's random ID. It is deleted the moment the trip ends, or, if the page closed mid-trip, the next time the page opens.</p>
       <p><b>Showing your bus to riders</b> is off unless you switch it on, in My tickets or when the app first asks, once there is something on your bus to show. While it is on and you share, riders who tap your bus see it as you dressed it. The honest cost: they will be able to tell it is yours from one trip to the next. The code that carries it is letters from the app's own lists, never words or colours of anyone's choosing, and it is deleted with the trip, like the position.</p>
       <p><b>A backup</b>, from Your progress in My tickets, is a small file of your kept tickets and your bus, made on this phone and handed to you to keep wherever you like. The app never sends it anywhere. Restore reads one back.</p>
@@ -2263,6 +2273,11 @@
       <button class="modal-x" onclick="closeModal('stopModal')" aria-label="Close"><svg class="gi" aria-hidden="true"><use href="#i-close"/></svg></button>
     </h3>
     <div class="modal-top">
+      <div class="seg hidden" id="stopWay" role="group" aria-label="Which way you are going">
+        <button type="button" id="stopWay-both" onclick="pickWay('both')">Both ways</button>
+        <button type="button" id="stopWay-north" onclick="pickWay('north')">▲ Northbound</button>
+        <button type="button" id="stopWay-south" onclick="pickWay('south')">▼ Southbound</button>
+      </div>
       <p class="hint" style="margin:0 0 10px;">Saved on this phone only.</p>
       <input type="text" class="stopsearch" id="stopSearch" placeholder="A stop or a place, e.g. Jollibee Imus" autocomplete="off" oninput="renderStopList()">
       <div class="pickrow">
@@ -6842,6 +6857,66 @@ function stopGuardUpdate(g, busKm, stopKm, dir, apartKm){
   return true;
 }
 
+// A stop for each direction (December 2026). A rider who goes both ways
+// waits at one stop in the morning and another in the evening, and with one
+// saved stop had to change it twice a day. So the saved stop is two, the one
+// you wait at going north and the one going south, and for most people they
+// are the same stop twice, which is kept and shown as the one stop it is.
+//
+// What is stored (wt-mystop) read back as {north, south}, or null. A stop
+// saved before December 2026, {name, lat, lng}, is that stop both ways.
+function stopsRead(o){
+  const one = function(s){
+    return s && typeof s.name === 'string' && typeof s.lat === 'number' && typeof s.lng === 'number' &&
+           isFinite(s.lat) && isFinite(s.lng) ? { name:s.name, lat:s.lat, lng:s.lng } : null;
+  };
+  if (!o || typeof o !== 'object') return null;
+  const n = one(o.north), s = one(o.south), both = one(o);
+  if (n || s) return { north:n || s, south:s || n };
+  return both ? { north:both, south:both } : null;
+}
+function stopsSplit(st){
+  return !!st && (st.north.name !== st.south.name || st.north.lat !== st.south.lat || st.north.lng !== st.south.lng);
+}
+// And written: the same stop both ways in the shape it always had.
+function stopsKeep(st){ return !st ? null : stopsSplit(st) ? { north:st.north, south:st.south } : st.north; }
+function otherWay(way){ return way === 'south' ? 'north' : 'south'; }
+// A stop put in for one way, or for both. With nothing saved yet, one way is
+// both: there is no other stop to keep.
+function stopsWith(st, stop, way){
+  if (!st || (way !== 'north' && way !== 'south')) return { north:stop, south:stop };
+  const out = { north:st.north, south:st.south };
+  out[way] = stop;
+  return out;
+}
+// One of two taken away leaves the other, both ways; otherwise none.
+function stopsWithout(st, way){
+  if (!stopsSplit(st) || (way !== 'north' && way !== 'south')) return null;
+  const left = st[otherWay(way)];
+  return { north:left, south:left };
+}
+// Which of the two a waiting reader is shown: the way the direction filter
+// says, or the one they tapped this visit, or by the clock, north before
+// noon and south after it, which is how most of this route's riders go.
+function stopWayNow(filter, picked, hour){
+  if (filter === 'north' || filter === 'south') return filter;
+  if (picked === 'north' || picked === 'south') return picked;
+  return hour < 12 ? 'north' : 'south';
+}
+// Riding, the stop is where you get off: going north, that is the stop you
+// wait at going south, because it is where the ride back starts. So a stop
+// picked on board is kept for the way back. The one stop saved until then
+// stays, as where you wait going this way, when the bus is at it or past it,
+// which is where the rider got on; still ahead, it was where they meant to
+// get off and is being changed, so the new one takes its place both ways.
+function getOffWay(st, dir, busKm, stopKm){
+  if (!st) return 'both';
+  if (stopsSplit(st)) return otherWay(dir);
+  if (busKm === null || busKm === undefined || isNaN(busKm) || stopKm === null || stopKm === undefined || isNaN(stopKm)) return 'both';
+  const toGo = dir === 'south' ? busKm - stopKm : stopKm - busKm;
+  return toGo <= STOP_ARM_KM ? otherWay(dir) : 'both';
+}
+
 // Searching for where you wait or get off (October 2026): the route's stops,
 // and from two letters on, the places along the route that are not stops (a
 // mall, a church, a barangay, a Jollibee) from assets/places.txt, which
@@ -6945,59 +7020,109 @@ function stopSearch(q, stops, places){
 // it dies with the tab and never becomes a seventh remembered thing. Opting
 // in again next visit is a small price for a permission that stays a
 // per-visit decision.
-let MYSTOP = null;        // {name, lat, lng}, in this browser and nowhere else
+//
+// Two stops, the one waited at going each way (stopsRead()), the same one
+// twice for most people. MYSTOP is the one the page is about right now:
+// stopNow() says which, and syncStopNow() keeps it so.
+let MYSTOPS = null;       // {north, south}, in this browser and nowhere else
+let MYSTOP = null;        // {name, lat, lng}, one of those two
+let ABOARD_DIR = null;    // the way the bus a rider said they are on goes
+// The way a reader with two stops tapped, for this visit, like the buzz.
+let STOP_WAY = (function(){ try{ return sessionStorage.getItem('wt-way'); }catch(e){ return null; } })();
+let PICK_WAY = null;      // which of the two the open picker is choosing
 let MYSTOP_KM = null;     // where that sits on the checkpoint chain
 // Whether the sharing tab shows the road on the card: folded until asked
 // for, then open for the rest of the visit, kept like the buzz switch.
 let ROAD = (function(){ try{ return sessionStorage.getItem('wt-road') === '1'; }catch(e){ return false; } })();
 let STOP_KMS = [];        // every listed stop, projected onto the chain once
 let NAMED_STOPS = [];     // the same, with their names, for the dots on the card
-let myStopMarker = null, myLocMarker = null, myLocRing = null;
+let myStopMarkers = [], myLocMarker = null, myLocRing = null;
 let myLocWatch = null, pinModeOn = false;
 
 function loadMyStop(){
   let raw = null;
   try{ raw = localStorage.getItem('wt-mystop'); }catch(e){}
   if (!raw) return;
-  try{
-    const o = JSON.parse(raw);
-    if (o && typeof o.name === 'string' && isFinite(o.lat) && isFinite(o.lng)){
-      MYSTOP = { name:o.name, lat:+o.lat, lng:+o.lng };
-    }
-  }catch(e){}   // a corrupt value is just no saved stop, never a broken page
+  // a corrupt value is just no saved stop, never a broken page
+  try{ MYSTOPS = stopsRead(JSON.parse(raw)); }catch(e){}
+  syncStopNow();
 }
 function persistMyStop(){
   if (WALK) return;   // the tour's practice stop is never the reader's own
   try{
-    if (MYSTOP) localStorage.setItem('wt-mystop', JSON.stringify(MYSTOP));
+    if (MYSTOPS) localStorage.setItem('wt-mystop', JSON.stringify(stopsKeep(MYSTOPS)));
     else localStorage.removeItem('wt-mystop');
   }catch(e){}
 }
-function setMyStop(name, lat, lng){
-  MYSTOP = { name:name, lat:+lat, lng:+lng };
+// The way a rider's bus is going: a sharer's own, or the bus somebody said
+// they are on. Null for whoever is waiting.
+function ridingDir(){ return sharing ? shareDir : ABOARD ? ABOARD_DIR : null; }
+function waitWay(){ return stopWayNow(dirFilter, STOP_WAY, Math.floor(nowMins() / 60)); }
+function stopNow(){
+  if (!MYSTOPS) return null;
+  const riding = ridingDir();
+  return MYSTOPS[riding ? otherWay(riding) : waitWay()];
+}
+function syncStopNow(){
+  const now = stopNow();
   // Mid-trip, sharing now stops at this stop instead (stopGuardUpdate()).
+  if (stopGuard && now !== MYSTOP) stopGuard = makeStopGuard();
+  MYSTOP = now;
+}
+// Tapping the other of two stops on the card. A direction filter would
+// overrule the tap, so it goes along with it.
+function showStopFor(way){
+  if (WALK) return;
+  STOP_WAY = way;
+  try{ sessionStorage.setItem('wt-way', way); }catch(e){}
+  if (dirFilter !== 'all' && dirFilter !== way) setFilter(way); else renderBuses();
+}
+// Saved for the way the picker says; on a bus, by where the bus is.
+function setMyStop(name, lat, lng){
+  const stop = { name:name, lat:+lat, lng:+lng }, dir = ridingDir();
+  let way = PICK_WAY || 'both', kept = null;
+  if (dir){
+    const b = aboardBus(clusterBuses(busesNow()), sharing ? null : ABOARD);
+    const at = sharing && lastCoords ? { lat:lastCoords.latitude, lng:lastCoords.longitude } : b;
+    const km = function(p){ return p ? routeProgressKm({ lat:p.lat, lng:p.lng }, CHECKPOINTS, ROUTE_CHAIN) : null; };
+    way = getOffWay(MYSTOPS, dir, km(at), km(MYSTOP));
+    if (way !== 'both' && !stopsSplit(MYSTOPS)) kept = MYSTOPS[dir];
+  }
+  MYSTOPS = stopsWith(MYSTOPS, stop, way);
+  PICK_WAY = null;
   if (stopGuard) stopGuard = makeStopGuard();
   persistMyStop();
+  closeModal('stopModal');
+  if (!dir && way !== 'both' && stopsSplit(MYSTOPS)) showStopFor(way);
+  syncStopNow();
   syncMyStopMarker();
   renderBuses();
-  closeModal('stopModal');
+  if (kept && kept.name !== name) showToast(kept.name + ' is still your ' + dir + 'bound stop.');
 }
 function clearMyStop(){
-  MYSTOP = null; MYSTOP_KM = null;
+  const dir = ridingDir();
+  MYSTOPS = stopsWithout(MYSTOPS, dir ? otherWay(dir) : PICK_WAY);
+  MYSTOP_KM = null; PICK_WAY = null;
   if (stopGuard) stopGuard = makeStopGuard();
   persistMyStop();
+  syncStopNow();
   syncMyStopMarker();
   renderBuses();
   closeModal('stopModal');
 }
 function syncMyStopMarker(){
   if (!map) return;
-  if (myStopMarker){ map.removeLayer(myStopMarker); myStopMarker = null; }
-  if (!MYSTOP) return;
-  myStopMarker = L.marker([MYSTOP.lat, MYSTOP.lng], {
-    icon: L.divIcon({ className:'', html:'<div class="mypin"></div>', iconSize:[14,14], iconAnchor:[7,14] }),
-    title: 'Your saved stop'
-  }).addTo(map).bindTooltip(MYSTOP.name + ' — your stop, saved on this device only', {direction:'top'});
+  myStopMarkers.forEach(function(m){ map.removeLayer(m); });
+  myStopMarkers = [];
+  if (!MYSTOPS) return;
+  const split = stopsSplit(MYSTOPS);
+  (split ? ['north', 'south'] : ['north']).forEach(function(way){
+    const s = MYSTOPS[way];
+    myStopMarkers.push(L.marker([s.lat, s.lng], {
+      icon: L.divIcon({ className:'', html:'<div class="mypin"></div>', iconSize:[14,14], iconAnchor:[7,14] }),
+      title: 'Your saved stop'
+    }).addTo(map).bindTooltip(s.name + ' — your ' + (split ? way + 'bound ' : '') + 'stop, saved on this device only', {direction:'top'}));
+  });
 }
 
 // Rewritten on every poll, from the same filtered list the chips use: a
@@ -7043,17 +7168,20 @@ function setAboard(id){
   const was = ABOARD;
   ABOARD = (id && /^[A-Za-z0-9\-]+$/.test(id)) ? id : null;
   if (ABOARD !== was) ABOARD_KM = null;
+  if (!ABOARD) ABOARD_DIR = null;
   try{ if (ABOARD) sessionStorage.setItem('wt-aboard', ABOARD); else sessionStorage.removeItem('wt-aboard'); }catch(e){}
 }
 function boardBus(id){
   if (WALK) return;   // nobody rides the practice bus
   setAboard(id);
   ABOARD_KM = busKmNow(ABOARD);
+  const b = aboardBus(clusterBuses(busesNow()), ABOARD);
+  if (b) ABOARD_DIR = b.direction;
   if (map) map.closePopup();
   renderBuses();
   // Without a stop there is nothing to count down to, so ask for it now
   // rather than leave a button to be found.
-  if (!MYSTOP) openStopPicker();
+  if (!MYSTOPS) openStopPicker();
   else showToast('Your stop card now follows this bus.');
 }
 function leaveBus(){
@@ -7073,7 +7201,7 @@ function renderMyStop(shown, all){
   const box = document.getElementById('myStop');
   if (!box) return;
   const legend = document.getElementById('myStopLegend');
-  if (legend) legend.classList.toggle('hidden', !MYSTOP);
+  if (legend) legend.classList.toggle('hidden', !MYSTOPS);
   const html = myStopCardHtml(shown, all || shown);
   box.innerHTML = html;
   const trip = document.getElementById('tripStop');
@@ -7089,6 +7217,9 @@ function myStopCardHtml(shown, all){
   // bus they are on. The card then follows that bus alone, whatever the
   // direction filter says, because it is the reader's own bus.
   const riding = sharing || !!ABOARD;
+  const mine = riding ? aboardBus(all, sharing ? null : ABOARD) : null;
+  if (mine && !sharing) ABOARD_DIR = mine.direction;
+  syncStopNow();
   if (!MYSTOP){
     RIDE_LAST = '';
     return '<button type="button" class="mystop-btn" onclick="openStopPicker()">' +
@@ -7102,7 +7233,6 @@ function myStopCardHtml(shown, all){
              km: routeProgressKm({lat:b.lat, lng:b.lng}, CHECKPOINTS, ROUTE_CHAIN) };
   };
   if (riding){
-    const mine = aboardBus(all, sharing ? null : ABOARD);
     const info = mine ? aboardInfo(placed(mine), MYSTOP_KM, STOP_KMS) : null;
     if (info && !info.passed) return rideCardHtml(info, true, mine);
     RIDE_LAST = '';
@@ -7111,7 +7241,9 @@ function myStopCardHtml(shown, all){
       : !info ? 'Your bus can’t be placed on the route right now.'
       : 'This bus has passed your stop.', !sharing);
   }
-  const info = approachInfo(shown.map(placed), MYSTOP_KM, STOP_KMS, 'all');
+  // With a stop each way, only the buses going the way of this one: a bus
+  // the other way is never the one waited for here.
+  const info = approachInfo(shown.map(placed), MYSTOP_KM, STOP_KMS, stopsSplit(MYSTOPS) ? waitWay() : 'all');
   if (info) return rideCardHtml(info, false, shown.filter(function(b){ return b.id === info.id; })[0]);
   RIDE_LAST = '';
   return quietStopCard(shown.length
@@ -7120,9 +7252,20 @@ function myStopCardHtml(shown, all){
 }
 // "I got off" is offered only to a rider who chose their bus from its popup.
 // A sharer gets off by tapping Stop sharing, which is the same moment.
+// The card's heading: the stop's name, or, waiting with a stop each way,
+// both, the one the card is about and the other a tap away.
+function stopNameHtml(cls){
+  if (sharing || ABOARD || !stopsSplit(MYSTOPS)) return '<span class="' + cls + '">' + escapeHtml(MYSTOP.name) + '</span>';
+  const now = waitWay();
+  return '<span class="ways" role="group" aria-label="Your two stops">' + ['north', 'south'].map(function(way){
+    return '<button type="button" class="way' + (way === now ? ' on' : '') + '" aria-pressed="' + (way === now) + '"' +
+      ' title="' + attrText(MYSTOPS[way].name) + '" onclick="showStopFor(\'' + way + '\')">' +
+      '<span class="vh">' + (way === 'north' ? 'Northbound' : 'Southbound') + ': </span><span aria-hidden="true">' + (way === 'north' ? '▲' : '▼') + '</span> ' + escapeHtml(MYSTOPS[way].name) + '</button>';
+  }).join('') + '</span>';
+}
 function quietStopCard(text, offBtn){
   return '<div class="mystop-live"><div class="body">' +
-    '<span class="name">' + escapeHtml(MYSTOP.name) + '</span>' +
+    stopNameHtml('name') +
     '<span class="rel"><span class="quiet">' + text + '</span></span></div>' +
     (offBtn ? '<button type="button" class="edit" onclick="leaveBus()">I got off</button>' : '') +
     '<button type="button" class="edit" onclick="openStopPicker()">Change</button></div>';
@@ -7270,7 +7413,7 @@ function rideCardHtml(info, riding, bus){
   const words = riding ? aboardWords(info) : myStopWords(info);
   const canBuzz = !!(navigator.vibrate);
   return '<div class="ride ' + (info.direction === 'south' ? 'sb' : 'nb') + (riding ? ' aboard' : '') + (state ? ' ' + state : '') + '">' +
-      '<div class="ride-top"><span class="ride-name">' + escapeHtml(MYSTOP.name) + '</span><span class="ride-acts">' +
+      '<div class="ride-top">' + stopNameHtml('ride-name') + '<span class="ride-acts">' +
         (riding && !sharing ? '<button type="button" class="edit" onclick="leaveBus()">I got off</button>' : '') +
         '<button type="button" class="edit" onclick="openStopPicker()">Change</button></span></div>' +
       // The flag sits on the picture, so the card is the same height with it.
@@ -7300,10 +7443,26 @@ function openStopPicker(){
   const box = document.getElementById('stopSearch');
   if (box) box.value = '';
   const clear = document.getElementById('clearStopBtn');
-  if (clear) clear.classList.toggle('hidden', !MYSTOP);
+  if (clear) clear.classList.toggle('hidden', !MYSTOPS);
+  // Which way the stop is for is asked once there is one to keep beside it,
+  // and never on a bus, where getOffWay() knows.
+  const riding = sharing || !!ABOARD, way = document.getElementById('stopWay');
+  if (way) way.classList.toggle('hidden', riding || !MYSTOPS);
+  pickWay(riding || !MYSTOPS ? null : stopsSplit(MYSTOPS) ? waitWay() : 'both');
   loadPlaces();
   renderStopList();
   openModal('stopModal');
+}
+function pickWay(way){
+  PICK_WAY = way;
+  ['both', 'north', 'south'].forEach(function(w){
+    const b = document.getElementById('stopWay-' + w);
+    if (!b) return;
+    b.className = w === way ? 'on-' + (w === 'both' ? 'all' : w) : '';
+    b.setAttribute('aria-pressed', w === way);
+  });
+  const clear = document.getElementById('clearStopBtn');
+  if (clear) clear.textContent = stopsSplit(MYSTOPS) && way !== 'both' ? 'Remove this stop' : 'Remove my stop';
 }
 // The places along the route that are not stops, for the search
 // (stopSearch()): null until the picker first opens, since most visits never
@@ -7659,8 +7818,10 @@ function renderStrip(box, buses, sightings, tappable) {
 // be. Not on the sharing tab's copy: the person there is on a bus, not
 // waiting for one.
 function syncMineStation(box, show){
-  const pl = (show && MYSTOP) ? busPlace({ lat:MYSTOP.lat, lng:MYSTOP.lng, direction:'north' }, CHECKPOINTS, ROUTE_CHAIN) : null;
   [].slice.call(box.querySelectorAll('.track')).forEach(function(tr){
+    // Each line has the stop waited at going that line's way.
+    const s = show && MYSTOPS ? MYSTOPS[tr.classList.contains('sb') ? 'south' : 'north'] : null;
+    const pl = s ? busPlace({ lat:s.lat, lng:s.lng, direction:'north' }, CHECKPOINTS, ROUTE_CHAIN) : null;
     let m = tr.querySelector('.minestn');
     if (!pl){ if (m) tr.removeChild(m); return; }
     if (!m){
@@ -8445,6 +8606,7 @@ function endSession(){
 }
 function pickDir(d){
   shareDir=d;
+  syncStopNow();
   const n=document.getElementById('pickNorth'), s=document.getElementById('pickSouth');
   n.className='dirbtn'+(d==='north'?' sel-north':'');
   s.className='dirbtn'+(d==='south'?' sel-south':'');
@@ -9082,6 +9244,7 @@ function endTripHello(){
 const TRIP_NOTE_TRIPS = 3;
 function openTripNote(first){
   if (WALK || loadBus().n >= TRIP_NOTE_TRIPS) return;
+  syncStopNow();
   const g = makeStopGuard();
   if (first && MYSTOP){
     const p = { lat:first.latitude, lng:first.longitude };
@@ -9171,6 +9334,7 @@ function beginWatch(firstCoords){
   if (hbTimer){ clearInterval(hbTimer); hbTimer=null; }
   gpsFound();
   sharing=true; writeFailing=false; writePrivate=false; hiddenSinceFix=false;
+  syncStopNow();
   guardPaused=false; endAsked=false; dirGuard=makeDirGuard(); stopGuard=makeStopGuard();
   // A trip carried over from a page that closed goes on as itself, without
   // the welcome a new trip gets.
@@ -10581,7 +10745,7 @@ function startWalk(name){
                      direction:'north', bus_label:'Practice', ts:Date.now() - 9000 }] : [],
     stop: prac ? prac.stop : null
   };
-  MYSTOP = WALK.stop; ABOARD = null; FOLLOW = null;
+  MYSTOPS = WALK.stop ? { north:WALK.stop, south:WALK.stop } : null; ABOARD = null; FOLLOW = null;
   syncMyStopMarker();
   setFilter('all');
   document.getElementById('walk').classList.remove('hidden');
@@ -10591,7 +10755,7 @@ function startWalk(name){
 function walkSave(){
   const onShare = !document.getElementById('onbusView').classList.contains('hidden');
   return {
-    tab: onShare ? 'share' : 'track', filter: dirFilter, stop: MYSTOP, aboard: ABOARD, follow: FOLLOW,
+    tab: onShare ? 'share' : 'track', filter: dirFilter, stop: MYSTOPS, aboard: ABOARD, aboardDir: ABOARD_DIR, follow: FOLLOW,
     dir: shareDir, label: document.getElementById('busLabel').value,
     view: map ? { c: map.getCenter(), z: map.getZoom() } : null,
     y: window.scrollY || 0, focus: document.activeElement
@@ -10603,7 +10767,7 @@ function endWalk(){
   WALK = null;
   if (hadTicket) closeTicket();
   if (map) map.closePopup();
-  MYSTOP = s.stop; MYSTOP_KM = null; ABOARD = s.aboard; FOLLOW = s.follow;
+  MYSTOPS = s.stop; MYSTOP_KM = null; ABOARD = s.aboard; ABOARD_DIR = s.aboardDir; syncStopNow(); FOLLOW = s.follow;
   pickDir(s.dir);
   document.getElementById('busLabel').value = s.label;
   syncMyStopMarker();

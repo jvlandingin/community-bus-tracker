@@ -1130,6 +1130,36 @@ trip once the pin is down or cancelled. Leaving the tracker ends pin mode
 what to do sits beside the map's buttons now: it had always been under them,
 which hid its first words. `test-boot.js` section 14.
 
+**A stop for each direction** (December 2026). A rider who goes both ways
+waits at one stop in the morning and another in the evening, and with one
+saved stop had to change it twice a day. The saved stop is now two, the one
+waited at going north and the one going south (`MYSTOPS`), which for most
+people is one stop twice, and shown as one. No new stored thing: `wt-mystop`
+holds `{name, lat, lng}` as before while the two are the same, and
+`{north, south}` once they are not, so a stop saved before this carries over
+and nobody has to do anything (`stopsRead()`, `stopsKeep()`).
+
+- **Nothing new on the screen until there are two.** The picker asks which way
+  only once a stop is saved (Both ways, ▲, ▼), so a first save is the same
+  two taps it was. With two, the card's heading is both names and the other
+  one is a tap away. No second card: the maintainer had just called a box on
+  this tab clutter, and nobody waits at two stops at once.
+- **Which one is showing** (`stopWayNow()`): the direction filter's, then the
+  one tapped, for that visit (`wt-way` in `sessionStorage`), then the clock:
+  north before noon, south after, which is how most of this route's riders
+  go. Someone who lives at the other end taps once a visit. With two stops the
+  card counts only buses going that way; with one it is still the nearest bus
+  from either side. Each line of the strip marks its own stop, and the map
+  has a pin for each.
+- **On a bus, your stop is the other one.** Going north, where you get off is
+  where you wait for the ride back, so the card, and a sharer's trip ending
+  by itself, use the southbound stop. And a stop picked on board is kept for
+  that way: the stop you boarded at stays yours, where it used to be
+  overwritten every morning (`getOffWay()`). A single saved stop still ahead
+  of the bus was the one to get off at, so changing that changes it for both.
+
+`test-mystop.js` section 14, and `test-boot.js` section 10.
+
 **Places that are not stops** (October 2026). The maintainer's question:
 "what if it's not listed in our list?" A rider waits at a Jollibee, a
 barangay hall, the gate of their subdivision, and gets off at their office;

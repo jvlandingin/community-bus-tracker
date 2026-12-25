@@ -842,6 +842,13 @@
   ol.steps li span{font-family:var(--font-text); font-size:var(--fs-body); line-height:1.4;}
   ol.steps li b{font-family:var(--font-ui);}
 
+  /* The saved-stop card's heading with a stop each way, from index.html. */
+  .note span.ways{display:flex; gap:4px; margin-top:8px;}
+  .note span.way{
+    display:flex; align-items:center; min-height:34px; padding:0 9px; border-radius:var(--r-s); border:1.5px solid transparent;
+    color:var(--muted); font-size:var(--fs-cap); font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
+  }
+  .note span.way.on{background:var(--mine-soft); border-color:var(--mine); color:var(--mine-ink);}
   /* The saved-stop card's three flags, side by side. */
   .flags{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 4px;}
   .flag{padding:10px 6px; border-radius:var(--r-m); background:var(--paper); border:1px solid var(--line); text-align:center;}
@@ -1205,12 +1212,16 @@
       <div class="flag here"><span class="ride-flag">Sakay na!</span><span>Yours is next. Wave it down</span></div>
       <div class="flag here"><span class="ride-flag">Bababa na!</span><span>On board: get off next</span></div>
     </div>
+    <div class="note"><svg class="gi" aria-hidden="true"><use href="#i-pin"/></svg><div><b>Going both ways?</b><span>Tap <b>Change</b>, then <b>▲</b> or <b>▼</b>, to save a stop for each. Tap a name on the card to switch.</span>
+      <!-- The card's heading with a stop each way, as stopNameHtml() draws it. -->
+      <span class="ways" aria-hidden="true"><span class="way on">▲ Javalera</span><span class="way">▼ One Ayala</span></span></div></div>
     <div class="note"><svg class="gi coachgi" aria-hidden="true"><use href="#i-coach"/></svg><div><b>Already on the bus?</b><span>Tap it on the map, then <b>I’m on this bus</b>. The card counts the stops to where you get off.</span></div></div>
     <details class="more">
       <summary>More about your stop<svg class="gi" aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <ul>
         <li><b>It stays on this phone.</b> It is not sent anywhere, and no other visitor can see it. “Remove my stop” deletes it.</li>
         <li><b>Not a stop?</b> Type a place near the road, and the town to narrow it. The places come from OpenStreetMap and are searched on your phone, so what you type is never sent.</li>
+        <li><b>With a stop for each direction,</b> the card shows the northbound one before noon and the southbound one after, until you tap the other or pick a direction below. On a bus it counts to your other stop, where you get off.</li>
         <li><b>Counted along the road,</b> not in a straight line, and only for buses still coming your way.</li>
         <li><b>Distance and stops, never minutes.</b> Minutes would need a record of past trips, and this tool keeps none.</li>
         <li><b>Buzz once:</b> on phones that can vibrate (most Androids, not iPhones), a switch on the card buzzes once when the bus is two stops away. It is forgotten when you close the page.</li>

@@ -309,7 +309,8 @@ the app on an emulator, against that commit's own page with one made-up bus,
 its screen locked and in Doze. It checks that the bus alert goes on asking past
 the five minutes after which Android freezes a hidden page, rings and lets the
 phone sleep, that it says so when the app is swiped away, and that the
-reminder to share comes with the app closed and after a restart. Stock Android
+reminder to share comes with the app closed and after a restart. And a trip:
+nine minutes locked, the bus was still being sent (December 2026). Stock Android
 only: it knows nothing of batteries, or of the makers' battery savers below.
 
 ## What has not been proven yet

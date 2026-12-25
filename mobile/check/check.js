@@ -3,14 +3,15 @@
 // workflow), which builds the app against this commit's page instead of the
 // live site and then runs this.
 //
-//   node mobile/check/check.js path/to/app-debug.apk output-directory
+//   node mobile/check/check.js path/to/app-debug.apk output-directory alert|reminder|trip
 //
 // It answers the page's requests itself, with one made-up bus, so nothing here
 // touches the real database. What it looks at is Android's side of three
 // promises: the bus alert goes on asking and rings with the phone locked and
 // in Doze, past the minutes after which Android freezes a hidden page; it
 // says so when it ends early; and the reminder to share comes with the app
-// closed, and again after a restart. It leaves screenshots of each.
+// closed, and again after a restart. A trip on a locked phone is watched too.
+// It leaves screenshots of each.
 //
 // An emulator is stock Android. It says nothing about battery, nor about the
 // phone makers whose battery savers stop apps stock Android leaves alone.
@@ -141,15 +142,6 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   const gaps = asked.map((x, i) => (x - (i ? asked[i - 1] : from)) / 1000);
   check(asked.length >= 6 && Math.max(...gaps) < 90 && Date.now() - asked[asked.length - 1] < 90000,
     'seven minutes locked and in Doze, it asks every minute, well past the five after which Android freezes a hidden page', gaps.map(g => g.toFixed(0)).join(', ') + ' s apart');
-  if (process.env.DIAG) {
-    for (const [name, x] of [['time', 'Date.now()'], ['hidden', 'document.hidden'], ['alert', 'JSON.stringify(ALERT)'], ['promise', 'Promise.resolve(1)'],
-      ['timer', 'new Promise(r => setTimeout(() => r(1), 50))'], ['locks', "navigator.locks ? navigator.locks.request('x', () => 1) : 'none'"],
-      ['response', "new Response('hi').text()"], ['plugin', 'Capacitor.Plugins.LocalNotifications.checkPermissions().then(JSON.stringify)'],
-      ['rpc', "rpc('get_positions', { p_slug:'x' }).then(r => JSON.stringify(r).length)"], ['beat', "Capacitor.Plugins.BusWatch.beat({ text:'x', every:60 }).then(() => 'ok')"]])
-      say('  ' + name + ': ' + await p.ev(x, 6000).catch(e => 'STUCK ' + e.message.slice(0, 80)));
-    say(notes().map(n => n.title + ' / ' + n.text).join(' | '));
-    console.log(adb('logcat', '-d', '-v', 'time').split('\n').filter(l => /BusWatch|event tick|freez|frozen|chromium|ForegroundService|FGS/i.test(l) || (/Capacitor/.test(l) && /beat|CapacitorHttp/.test(l))).slice(-160).map(l => 'LOG ' + l.slice(0, 220)).join('\n'));
-  }
   check(/^(IDLE|IDLE_MAINTENANCE)$/m.test(sh('dumpsys', 'deviceidle', 'get', 'deep')), 'the phone was still in Doze');
   bus = mid; await sleep(65000);
   asked = []; await sleep(65000);
@@ -209,7 +201,6 @@ async function reminder(p) {
   const where = await p.ev(`JSON.stringify([!document.getElementById('onbusView').classList.contains('hidden'), shareDir, sharing])`);
   check(!!b && where === '[true,"north",false]', 'tapped, it opens the sharing tab with its direction picked, sharing nothing', where);
   shot('7-reminder-tapped');
-  if (where !== '[true,"north",false]') console.log(adb('logcat', '-d', '-v', 'time').split('\n').filter(l => /LocalNotif|ActionPerformed|START u0.*communitybus|Loading app|chromium/i.test(l)).slice(-50).map(l => 'LOG ' + l.slice(0, 260)).join('\n'), !!b);
 
   // After a restart, without opening the app.
   due = await inMin(5); p.close(); await sleep(1500);
@@ -244,6 +235,7 @@ async function trip(p) {
 }
 
 function done() {
+  if (fail) try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb('logcat', '-d', '-v', 'time')); } catch (e) {}
   console.log(fail ? `\n${fail} FAILED` : '\nALL PASS');
   process.exit(fail ? 1 : 0);
 }

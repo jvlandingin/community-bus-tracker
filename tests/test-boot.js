@@ -1692,6 +1692,15 @@ function run(page, include, label, configText, setup) {
     check(one.title === 'Riding today? Share your bus.' && /^[▲▼] (North|South)bound\. Tap, then Start once you’re on\.$/.test(one.body), 'in a few words', one.title + ' ' + one.body);
     ln.on.localNotificationActionPerformed({ actionId: 'tap', notification: { extra: { go: 'share', way: 'south' } } });
     check(!hid('onbusView') && w.eval('shareDir') === 'south', 'tapping one opens the sharing tab with its direction picked, and starts nothing');
+    // From closed, the tap is here before the config and the map are. An emulator
+    // showed it stopping the page: a map made while its tab is hidden has no size.
+    w.switchTab('track'); w.eval('mapReady = false');
+    ln.on.localNotificationActionPerformed({ actionId: 'tap', notification: { extra: { go: 'share', way: 'north' } } });
+    const early = !hid('trackView') && w.eval('shareDir') === 'south';
+    w.eval('mapReady = true');
+    check(early && /mapReady=true;[\s\S]*if \(NOTE_TAP\) noteTapped\(NOTE_TAP\);/.test(w.eval('start.toString()')), 'a tap that opened the app from closed waits for the map');
+    w.eval('noteTapped(NOTE_TAP)');
+    check(!hid('onbusView') && w.eval('shareDir') === 'north' && w.eval('NOTE_TAP') === null, 'and is then done, once');
     check(w.eval('sharing') === false, 'a bus is only ever shared by a tap on Start');
     $('remindRow').click();
     check(!hid('remindOff') && $('remindNorth').value === '05:15' && d.querySelectorAll('#remindDays .remday.on').length === 4, 'opened again it shows what was set');

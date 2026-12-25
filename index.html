@@ -9058,16 +9058,24 @@ document.addEventListener('visibilitychange', function(){
   else askUnnotify();
 });
 // A tapped notification opens the app where it is about: extra.go names the
-// tab. Held by the plugin until this is listening, so it works from cold.
+// tab. Held by the plugin until this is listening, and here until the map is
+// up: a tap that opened the app from closed comes before that, and a map put
+// together while its tab is hidden has no size and stops the page.
+let NOTE_TAP = null;
+function noteTapped(x){
+  if (!mapReady){ NOTE_TAP = x; return; }
+  NOTE_TAP = null;
+  if (WALK) return;
+  switchTab(x.go);
+  // The reminder is for one way, so that much is picked already.
+  if ((x.way === 'north' || x.way === 'south') && !sharing) pickDir(x.way);
+}
 (function(){
   const ln = appPlugin('LocalNotifications');
   if (!ln || !ln.addListener) return;
   appQuiet(function(){ return ln.addListener('localNotificationActionPerformed', function(e){
     const x = e && e.notification && e.notification.extra;
-    if (!x || (x.go !== 'track' && x.go !== 'share') || WALK) return;
-    switchTab(x.go);
-    // The reminder is for one way, so that much is picked already.
-    if ((x.way === 'north' || x.way === 'south') && !sharing) pickDir(x.way);
+    if (x && (x.go === 'track' || x.go === 'share')) noteTapped(x);
   }); });
 })();
 // The Android back button, through Capacitor's App plugin. With the plugin
@@ -11624,6 +11632,7 @@ function start(){
     setTimeout(recoverTrip, 600);
     // The reminder to share, set again for the two weeks from now (the app).
     syncRemindRow(); if (loadRemind()) armRemind();
+    if (NOTE_TAP) noteTapped(NOTE_TAP);
   }
   if (running) return;
   running=true;

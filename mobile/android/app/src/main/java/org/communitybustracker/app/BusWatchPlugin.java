@@ -69,23 +69,29 @@ public class BusWatchPlugin extends Plugin {
 
     static void tick() {
         if (page == null) return;
-        page.keepAwake();
-        page.notifyListeners("tick", new JSObject());
+        boolean glimpse = page.freezing();
+        // Said first, so the page knows that nobody is really looking.
+        page.notifyListeners("tick", new JSObject().put("glimpse", glimpse));
+        if (glimpse) page.glimpse();
     }
 
-    // A WebView freezes a page that has been hidden for five minutes: its
-    // requests go out and their answers are never read. Told that it is on
-    // the screen for a moment, once a minute, it starts that count again.
-    // Nothing is drawn; the phone stays locked and dark.
+    // A WebView freezes a page that has been hidden for five minutes: this
+    // plugin can still call it, but its timers stop and the answers to its
+    // requests are never read. Told that it is on the screen for a moment,
+    // once a minute, it starts that count again. Nothing is drawn; the phone
+    // stays locked and dark.
     private static final long GLIMPSE_EVERY_MS = 55 * 1000L, GLIMPSE_MS = 2000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long glimpsed;
 
-    private void keepAwake() {
-        WebView view = getBridge().getWebView();
-        long now = SystemClock.elapsedRealtime();
-        if (view == null || view.getWindowVisibility() == View.VISIBLE || now - glimpsed < GLIMPSE_EVERY_MS) return;
-        glimpsed = now;
+    private boolean freezing() {
+        return bridge.getWebView().getWindowVisibility() != View.VISIBLE
+            && SystemClock.elapsedRealtime() - glimpsed >= GLIMPSE_EVERY_MS;
+    }
+
+    private void glimpse() {
+        WebView view = bridge.getWebView();
+        glimpsed = SystemClock.elapsedRealtime();
         view.dispatchWindowVisibilityChanged(View.VISIBLE);
         handler.postDelayed(() -> {
             // Unless the rider has opened the app meanwhile.

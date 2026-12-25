@@ -1503,7 +1503,7 @@ function run(page, include, label, configText, setup) {
   {
     const pause = ms => new Promise(r => setTimeout(r, ms));
     const bw = { starts: [], beats: [], stops: [], on: {} }, ln = { rings: [], channels: [], on: {}, display: 'granted' };
-    let rows = [], asks = 0;
+    let rows = [], asks = 0, counted = 0;
     const cpAt = i => ({ lat: +cps[i][2], lng: +cps[i][3] });
     const busAt = (f, extra) => { const a = cpAt(3), b = cpAt(4); return { pub_id: 'c1'.repeat(16), lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f,
       direction: 'north', bus_label: '98018', updated_at: new Date().toISOString(), is_self: false, ...extra }; };
@@ -1513,6 +1513,7 @@ function run(page, include, label, configText, setup) {
         const fn = (/\/rpc\/(\w+)/.exec(String(u)) || [])[1];
         if (!fn) return passOn(u, o);
         if (fn === 'get_positions') asks++;
+        if (fn === 'mark_watching') counted++;
         const body = fn === 'get_positions' ? rows : fn === 'get_settings' ? { settings: {}, notice: null } : fn === 'get_sightings' ? [] : null;
         return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }));
       };
@@ -1561,6 +1562,11 @@ function run(page, include, label, configText, setup) {
     await tick();
     check(asks === 1 && /^About \d+ stops before My stop · 11 km$|^About \d+ stops before My stop · \d+ km$/.test(last().text) && last().every === 60,
       'woken by the plugin it asks once, and the notification says where the bus is; far off, once a minute', last().text + ' every ' + last().every);
+    // Kept from freezing: the plugin says the page is on the screen when it is not.
+    counted = 0; bw.on.tick({ glimpse: true }); lock(false); await pause(40);
+    const unseen = counted; lock(true); w.eval('GLIMPSE = 0'); lock(false); await pause(40);
+    check(unseen === 0 && counted === 1, 'and a locked phone is still not counted as watching when the plugin keeps its page awake; an opened one is', unseen + ', ' + counted);
+    lock(true);
     rows = [busAt(.5)];
     await tick();
     check(last().every === 20 && !ln.rings.length, 'nearer, every 20 seconds', last().text);

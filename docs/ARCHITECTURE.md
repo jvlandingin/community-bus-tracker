@@ -2926,6 +2926,14 @@ everything stops. On a bus it rings for getting off.
   logic has the website's tests and no second copy. It is the app's first
   native code of its own, `BusWatchPlugin.java` beside it, registered in
   `MainActivity`; an app from before it finds no plugin and keeps Buzz once.
+- **The page has to be kept from freezing.** An Android WebView freezes a page
+  that has been hidden for five minutes. The plugins can still call it, but
+  its timers stop and no answer to a request is ever read, so the first
+  version went quiet after five minutes on the lock screen, which only an
+  emulator showed. So with every tick, once a minute at most, the plugin tells
+  the page it is on the screen for two seconds, which starts the count again.
+  Nothing is drawn, and the page is told first (`glimpsed()`), so a locked
+  phone is still not counted as watching.
 - **Once a minute, and every 20 seconds within 8 km** (`alertPace()`). A minute
   is under two km of highway, so nothing is missed, and most of a wait is the
   slow half. Two hours at most, ended by the service itself.
@@ -2962,7 +2970,10 @@ the direction picked; a bus is still only ever shared by a tap on Start.
   a bus is being shared. It also means one that is ignored for two weeks goes
   quiet by itself.
 - **Not to the minute.** Exact alarms need a permission granted in Android's
-  settings, which is not worth asking for here, so Android may hold one back
+  settings, which is not worth asking for here. Every notification says so
+  (`isExactNotification:false`): left out, the plugin opens that settings page
+  over the app and posts nothing until the reader comes back from it. The trip
+  questions the app already sent had been doing that. So Android may hold one back
   to save battery: a few minutes as a rule, up to an hour by its own rules,
   longer in battery saver.
 - **It works in copies of the app already installed,** which carry the plugin,

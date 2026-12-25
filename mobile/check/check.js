@@ -8,7 +8,7 @@
 // It answers the page's requests itself, with one made-up bus, so nothing here
 // touches the real database. What it looks at is Android's side of three
 // promises: the bus alert goes on asking and rings with the phone locked and
-// in Doze, past the minutes after which Android slows a hidden page down; it
+// in Doze, past the minutes after which Android freezes a hidden page; it
 // says so when it ends early; and the reminder to share comes with the app
 // closed, and again after a restart. It leaves screenshots of each.
 //
@@ -94,6 +94,12 @@ const notes = () => sh('dumpsys', 'notification', '--noredact').split('Notificat
   .filter(x => x.includes('pkg=' + PKG) || x.includes(PKG))
   .map(x => ({ title: (/android\.title=String \(([^\n]*)\)/.exec(x) || [])[1] || '', text: (/android\.text=String \(([^\n]*)\)/.exec(x) || [])[1] || '', channel: (/channel=(\S+)/.exec(x) || [])[1] || '' }));
 const waitNote = async (re, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const n = notes().find(x => re.test(x.title)); if (n) return n; await sleep(2000); } return null; };
+const swipeAway = async () => {
+  sh('input', 'keyevent', 'KEYCODE_HOME'); await sleep(1500);
+  const task = (new RegExp('taskId=(\\d+): ' + PKG.replace(/\./g, '\\.')).exec(sh('am', 'stack', 'list')) || [])[1];
+  if (task) sh('am', 'stack', 'remove', task);
+  return task;
+};
 const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f });
 
 (async () => {
@@ -134,7 +140,7 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   await sleep(7 * MIN);
   const gaps = asked.map((x, i) => (x - (i ? asked[i - 1] : from)) / 1000);
   check(asked.length >= 6 && Math.max(...gaps) < 90 && Date.now() - asked[asked.length - 1] < 90000,
-    'seven minutes locked and in Doze, it asks every minute, well past the five after which Android slows a hidden page', gaps.map(g => g.toFixed(0)).join(', ') + ' s apart');
+    'seven minutes locked and in Doze, it asks every minute, well past the five after which Android freezes a hidden page', gaps.map(g => g.toFixed(0)).join(', ') + ' s apart');
   if (process.env.DIAG) {
     for (const [name, x] of [['time', 'Date.now()'], ['hidden', 'document.hidden'], ['alert', 'JSON.stringify(ALERT)'], ['promise', 'Promise.resolve(1)'],
       ['timer', 'new Promise(r => setTimeout(() => r(1), 50))'], ['locks', "navigator.locks ? navigator.locks.request('x', () => 1) : 'none'"],
@@ -167,9 +173,7 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   bus = far;
   await p.ev(`lastPositionsAt = 0; pollPositions().then(function(){ return toggleAlert(true); })`);
   await sleep(2000);
-  sh('input', 'keyevent', 'KEYCODE_HOME'); await sleep(1500);
-  const task = (new RegExp('taskId=(\\d+): ' + PKG.replace(/\./g, '\\.')).exec(sh('am', 'stack', 'list')) || [])[1];
-  if (task) sh('am', 'stack', 'remove', task);
+  const task = await swipeAway();
   const off = await waitNote(/Bus alert is off/, 20000);
   check(!!off, 'the app swiped away, a notification says the alert is off', off ? off.text : 'task ' + task);
   done();
@@ -187,9 +191,10 @@ async function reminder(p) {
   await p.ev(`openRemind()`); await sleep(1500); shot('5-reminder-window');
   await p.ev(`closeModal('remindModal'); switchTab('track')`);
   p.close();
-  sh('input', 'keyevent', 'KEYCODE_HOME'); await sleep(1500);
-  sh('am', 'kill', PKG); await sleep(1000);
-  say('app process after closing: ' + (sh('pidof', PKG).trim() || 'gone'));
+  await swipeAway();
+  // Not force-stop, which would take the reminder with it, as it does by hand.
+  for (let i = 0; i < 20 && sh('pidof', PKG).trim(); i++) { sh('am', 'kill', PKG); await sleep(3000); }
+  check(!sh('pidof', PKG).trim(), 'the app is closed, with nothing of it left running');
   lock();
   const late = () => ((Date.now() - due) / 1000).toFixed(0) + ' s after its minute';
   let r = await waitNote(/Share your bus/, due - Date.now() + 5 * MIN);
@@ -204,6 +209,7 @@ async function reminder(p) {
   const where = await p.ev(`JSON.stringify([!document.getElementById('onbusView').classList.contains('hidden'), shareDir, sharing])`);
   check(!!b && where === '[true,"north",false]', 'tapped, it opens the sharing tab with its direction picked, sharing nothing', where);
   shot('7-reminder-tapped');
+  if (where !== '[true,"north",false]') console.log(adb('logcat', '-d', '-v', 'time').split('\n').filter(l => /LocalNotif|ActionPerformed|START u0.*communitybus|Loading app|chromium/i.test(l)).slice(-50).map(l => 'LOG ' + l.slice(0, 260)).join('\n'), !!b);
 
   // After a restart, without opening the app.
   due = await inMin(5); p.close(); await sleep(1500);

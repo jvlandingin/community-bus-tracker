@@ -187,9 +187,13 @@ public class BusWatchService extends Service {
     private void makeChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         // Silent: the alert itself has a channel of its own, made by the page.
+        // But not of low importance, which many phones keep off the lock
+        // screen, and that is where this one is meant to be read.
         NotificationChannel channel = new NotificationChannel(
-            CHANNEL, getString(R.string.bus_watch_channel), NotificationManager.IMPORTANCE_LOW
+            CHANNEL, getString(R.string.bus_watch_channel), NotificationManager.IMPORTANCE_DEFAULT
         );
+        channel.setSound(null, null);
+        channel.enableVibration(false);
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         manager().createNotificationChannel(channel);
     }

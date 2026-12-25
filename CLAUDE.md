@@ -668,7 +668,10 @@ lock and a timer that wakes the page every 20 to 60 seconds, two hours at
 most, while a rider waits with the phone locked. The page polls, decides with
 the saved stop's own functions and rings once at two stops away (the BUS
 ALERT block, `alertCheck()`), so the stop still never leaves the phone and
-nothing new is sent or stored. It replaces "Buzz once" on the card where the
+nothing new is sent or stored. Android freezes a page hidden for five minutes,
+so the plugin has it shown for two seconds a minute (`glimpsed()`): any new
+work on a locked phone needs the same, and the emulator check to prove it. It
+replaces "Buzz once" on the card where the
 plugin exists, never speaks of minutes, and says so whenever it stops short
 of ringing. `docs/ARCHITECTURE.md`, "The bus alert"; `test-boot.js` section 20.
 **The reminder to share** (December 2026) is the page's, through the

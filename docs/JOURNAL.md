@@ -51,6 +51,12 @@ sharers alone; the listing's description may want a line about it.
 It needs a new release on Google Play, and Play will ask about the new
 foreground service, with a video. The rest of the app is unchanged until
 then, because an older app finds no plugin and offers Buzz once as before.
+
+The page's own tests passed while the alert did not work: on an emulator it
+went quiet after five minutes locked, because Android freezes a page nobody
+has looked at for that long, and ringing opened a settings page instead. Both
+are fixed, and the emulator check is in the repository so the next change is
+asked the same question.
 **Not yet checked:** a real wait on a real phone, the battery it uses, and
 the phones that kill background apps (`mobile/README.md`, the list at the
 end).

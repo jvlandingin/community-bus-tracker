@@ -182,16 +182,13 @@ revisit with a realtime channel plus a matching security model.
 
 **One question above the fold, everything else folded.** The tracker answers
 "where is the bus" in its first screenful and puts the rest behind native
-`<details>` — operating hours, the sightings board, and the legend and notes
+`<details>` — operating hours, and the legend and notes
 under the map. `<details>` rather than a scripted accordion because it is
 focusable, keyboard-operable and announced for free, and still opens if the
 script never runs. The rule for what may fold: only a second question. The
-answer itself never folds. The sightings board used to open itself when no
-buses were live, as the only answer available; since October 2026 it stays
-folded until tapped, because the strip draws every sighting as a glowing
-stretch and the headline names the newest in words, so the answer is on screen
-without the form, and the maintainer found the home screen overwhelming with
-it open. Its summary line still says how many sightings are posted.
+answer itself never folds. The sightings board was the third folded
+card until December 2026, when it came off the page ("The sightings box is
+gone", below).
 
 **Colours come in fill/ink pairs.** `--maroon`, `--gold`, `--lost` and
 `--mine` are fills, with white or near-black text sitting on them.
@@ -636,18 +633,28 @@ consequences worth knowing:
   `refreshOnbusStrip()` every time, which fetches past the throttle, so every
   fix was a read — about one a second where the throttle meant one every 18.
 
-**The whole board can be switched off**, per route, from `admin.html`
-(`sightings_enabled` in the settings JSON). Off hides the card, the composer,
-the ghost markers, the legend row and the paragraph in the privacy panel, stops
-the 15-second poll entirely, and hides the guide's sightings section too. It was
-switched off during the first push for regular users: sightings are the most
-complicated thing a newcomer meets on the page, and the feature is not finished.
+**The sightings box is gone** (December 2026, the maintainer: "It's just
+clutter"). It was a folded card under the hours with a form to post a sighting,
+the list of recent ones, and "Wrong?" on each. All of it came off the tracker,
+with the guide's part about posting. The **glowing stretch** on the strip stayed,
+because it is a different part of the screen, but the box was the only thing
+that fed it: with no page posting, `get_sightings` returns nothing and nothing
+glows. The database is as it was, so the box can come back from git, or the
+glow can follow it out. The three entries below describe the glow, and the
+composer as it was, because that is where the shape of a sighting comes from.
+
+**The glow can be switched off entirely**, per route, from `admin.html`
+(`sightings_enabled` in the settings JSON). Off hides the ghost markers, the
+legend row and the paragraph in the privacy panel, stops the 15-second poll
+entirely, and hides the guide's sightings section too. (The switch hid the
+whole board while there was one, and was used that way during the first push
+for regular users.)
 
 Two things about it are worth knowing before touching it:
 
 - **Absent means on.** A route whose stored settings predate the switch keeps
-  the board it already has. Nobody loses a feature by upgrading, and a fork
-  that never opens the admin page gets the full app.
+  what it already has. Nobody loses a feature by upgrading, and a fork that
+  never opens the admin page gets the full app.
 - **Off hides, it does not lock.** `add_sighting` is still open to anyone with
   the route slug, so a post made by calling the RPC directly would be invisible
   to riders and would expire on its own — but it still reaches the admin
@@ -1305,7 +1312,8 @@ your location.
 ## Saying a bus or a sighting is wrong
 
 October 2026. "Not a real bus?" sits at the end of the place line in a bus's
-popup, and "Wrong?" under each sighting's age on the board. One tap tells the
+popup, as "Wrong?" sat under each sighting's age on the board until the board
+went in December 2026. One tap tells the
 organizers, and the count shows in red beside the Stop and Delete buttons on
 the admin page, with the most-reported bus at the top of the list. Two reasons
 it exists: a made-up bus leaves somebody at the roadside waiting for nothing,
@@ -2191,7 +2199,7 @@ buses, mostly it did, and five things did not, all changed at their word:
   carry. Waiting, it keeps them, since there they say which bus is coming.
   "Yours has the green ring." under the trip screen's strip went: the ring
   says it, and the legend says it in words.
-- *Two labels:* the sightings card says "Seen a bus? Post it" (it was "Bus
+- *Two labels:* the sightings card (gone since December 2026) said "Seen a bus? Post it" (it was "Bus
   spotted but nobody sharing? Post it here"), and the organizers' link at
   the foot of both tabs says "Admin".
 
@@ -2854,8 +2862,9 @@ plugin carrying the call across:
 
 And two that Google Play asks for. Sightings lost their typing box, because
 text anyone can post and everyone can read is user-generated content, which
-Play requires posting rules, reporting and moderation for; the board now
-draws each post from its picked parts and never shows what was sent. And a
+Play requires posting rules, reporting and moderation for; until it
+went, the board drew each post from its picked parts and never showed what was
+sent. And a
 line under Start said the bus shows on the public map until Stop, so that
 the app said what it does with a location before it asked for one.
 

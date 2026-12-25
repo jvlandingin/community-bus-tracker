@@ -11,11 +11,11 @@ const S = {};
 new Function('S', hav + shipped +
   'S.buildRouteChain=buildRouteChain;S.chainPosition=chainPosition;S.busPlace=busPlace;S.haversineKm=haversineKm;' +
   'S.storyFor=storyFor;S.parseTravel=parseTravel;S.travelRowFor=travelRowFor;S.departedSpan=departedSpan;S.spanWords=spanWords;')(S);
-// parseSighting lives with the board, not in the block; it reads CHECKPOINTS.
+// parseSighting lives with the sightings poll, not in the block; it reads CHECKPOINTS.
 const sightSrc = html.slice(html.indexOf('const SIGHT_RE ='), html.indexOf('let SIGHTINGS = ['));
 const hmSrc = html.slice(html.indexOf('function parseHM('), html.indexOf('\n}\n', html.indexOf('function fmtHM(')) + 3);
 const P = {};
-new Function('P', 'CHECKPOINTS', hmSrc + sightSrc + 'P.parseSighting=parseSighting;P.originName=originName;P.sightingTime=sightingTime;P.sightingWords=sightingWords;')(P, (function(){
+new Function('P', 'CHECKPOINTS', hmSrc + sightSrc + 'P.parseSighting=parseSighting;P.originName=originName;P.sightingTime=sightingTime;')(P, (function(){
   const t = fs.readFileSync(path.join(ROOT, 'config-template.txt'), 'utf8').split(/\r?\n/);
   return t.filter(l => l.trim().startsWith('CHECKPOINT =')).map(l => { const p = l.split('=')[1].split('|').map(x => x.trim()); return { name: p[0], short: p[1] }; });
 })());
@@ -265,7 +265,7 @@ function alongLeg(i, km) {
   const wrongEnd = P.parseSighting('▼ Southbound left Mendez Crossing');
   check(wrongEnd && wrongEnd.kind === 'at', 'nor is "left" the far terminal a departure');
   check(P.parseSighting('bus coming') === null && P.parseSighting('▲ Northbound left Nowhere') === null, 'free text and unknown places still do not place');
-  check(P.originName('north') === 'Mendez Crossing' && P.originName('south') === 'One Ayala', 'the composer names the right terminal');
+  check(P.originName('north') === 'Mendez Crossing' && P.originName('south') === 'One Ayala', 'each direction leaves from the right terminal');
   check(at.at === null && left.at === null, 'without a stated time, none is read');
   const timed = P.parseSighting('▲ Northbound at Amadeo, 3:05 PM · heavy traffic');
   check(timed && timed.kind === 'at' && CP[timed.idx].short === 'AMADEO' && timed.at === 15 * 60 + 5, 'a stated time after the place is read as minutes of the day', timed && String(timed.at));
@@ -275,21 +275,15 @@ function alongLeg(i, km) {
   check(noon && noon.at === 12 * 60, 'noon is 12:00 PM');
   check(P.parseSighting('▲ Northbound at Amadeo, 25:00 PM') === null || P.parseSighting('▲ Northbound at Amadeo, 25:00 PM').at === null, 'a time that is not a time is ignored, not a crash');
 
-  // Nothing typed is ever shown (October 2026): the board rebuilds each post
-  // from its picked parts, so a note an older page added after " · " is
-  // dropped, and so is anything that does not read as a sighting at all.
-  check(P.sightingWords(at) === '▲ Northbound at Amadeo', 'the board drops the note after the place', P.sightingWords(at));
-  check(P.sightingWords(timed) === '▲ Northbound at Amadeo, 3:05 PM', 'and keeps the stated time', P.sightingWords(timed));
-  check(P.sightingWords(leftS) === '▼ Southbound left One Ayala', 'a departure names its terminal, never the note', P.sightingWords(leftS));
-  check(P.sightingWords(notOrigin) === '▲ Northbound at Amadeo', '"left" a place on the way reads as at it, as the strip reads it');
+  // Nothing typed is ever shown (October 2026): the poll keeps the parts
+  // parseSighting() read and drops the text, so a note after " · " goes no
+  // further. And since December 2026 the page has no box to post from.
   const sneaky = P.parseSighting('▲ Northbound at Amadeo, 3:05 PM · anything at all, typed by anyone');
-  check(sneaky && !/anything|typed/.test(P.sightingWords(sneaky)), 'whatever was typed after the place never reaches the board');
-  const board = html.slice(html.indexOf('async function pollSightings('), html.indexOf('async function addSighting('));
-  check(/sightingWords\(/.test(board) && !/escapeHtml\(s\.body\)/.test(board) && !/\.body\)\s*\+/.test(board),
-     'the board draws posts with sightingWords(), never from the text that was sent');
-  const sightForm = html.slice(html.indexOf('onsubmit="event.preventDefault(); addSighting();"'), html.indexOf('id="sightErr"'));
-  check(sightForm.length > 0 && !/<input[^>]*type="text"/.test(sightForm) && !/<textarea/.test(sightForm) && !/id="sightingInput"/.test(html),
-     'and there is no box to type one into');
+  check(sneaky && !/anything|typed/.test(JSON.stringify(sneaky)), 'whatever was typed after the place is dropped as it is read');
+  const pollAt = html.indexOf('async function pollSightings('), poll = html.slice(pollAt, html.indexOf('\n}\n', pollAt));
+  check(pollAt > 0 && poll.split('.body').length === 2 && /parseSighting\(s\.body\)/.test(poll),
+     'the poll hands the text that was sent to parseSighting() and to nothing else');
+  check(!/add_sighting'/.test(html) && !/id="sight(Fold|Where|When|ingsList)"/.test(html), 'and nothing on the page posts a sighting');
 }
 
 // 11. When a sighting happened: the stated time against the post's time.

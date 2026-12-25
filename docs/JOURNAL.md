@@ -25,6 +25,25 @@ community and in the database, nowhere else. Refer to "the current share key".
 
 ---
 
+## 2026-12-25: The sightings box goes
+
+The maintainer: "I think remove the sightings box. It's just clutter." It was
+a folded card at the foot of the map tab for posting a bus you had seen and
+reading what others posted, with "Wrong?" on each. It is off the tracker, with
+the guide's part about posting. It had been parked once before (1 August) and
+folded shut since 17 October.
+
+Left as it was: the glowing stretch a sighting draws on the strip, its admin
+switch and list, and everything in the database. The box was the only way to
+post, so with it gone nothing will glow; whether the glow goes too is the
+maintainer's to say. There is no SQL to run.
+
+The Android app loads the site, so it changes there too. The Play Console's
+data safety form and content rating still speak of sightings;
+`mobile/README.md` has the answers without them.
+
+---
+
 ## 2026-11-07: Anyone can report a tip
 
 The maintainer: "admin or anyone should be able to report". Organizers could

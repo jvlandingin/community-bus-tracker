@@ -185,9 +185,9 @@
   .muted{color:var(--muted);}
   /* Sentences in the normal width of the typeface, headings and labels in
      the condensed one: the split the app makes. The drawings follow the app
-     part by part, so its status line, its fields, its sighting rows, its
+     part by part, so its status line, its fields, its
      prompts' words and the ticket's small print are in the normal width too. */
-  p, .hint, figcaption, .keyline .muted, .demo-row, .demo-field, .tkt-fine{font-family:var(--font-text);}
+  p, .hint, figcaption, .keyline .muted, .demo-field, .tkt-fine{font-family:var(--font-text);}
 
   /* ---- Steps ------------------------------------------------------- */
   .step{display:flex; gap:12px; padding:14px 0; border-top:1px solid var(--line);}
@@ -401,31 +401,11 @@
   }
   .demo-cp.l b{left:auto; right:11px;}
 
-  /* The folded cards, as they look on the tracker. */
-  .demo-fold{
-    display:flex; align-items:center; gap:12px; margin-top:8px; padding:12px 13px;
-    border:1px solid var(--line); border-radius:12px; background:var(--surface);
-  }
-  .demo-fold .lbl{flex:1; min-width:0;}
-  .demo-fold .cap{
-    display:block; font-size:8.5px; font-weight:800; letter-spacing:.08em;
-    color:var(--brand-ink); text-transform:uppercase;
-  }
-  .demo-fold .val{display:block; font-size:11.5px; font-weight:700; margin-top:3px;}
-  .demo-fold .chev{display:flex; color:var(--muted);}
-  .demo-fold .chev .gi{width:14px; height:14px;}
-
   .demo-field{
     border:1.5px solid var(--line); border-radius:9px; background:var(--surface);
     padding:10px 11px; font-size:11.5px; color:var(--muted); margin-top:8px;
   }
   .demo-field.filled{color:var(--ink); font-weight:700;}
-  .demo-row{
-    display:flex; justify-content:space-between; gap:10px; font-size:11px;
-    padding:9px 0; border-bottom:1px solid var(--line);
-  }
-  .demo-row:last-child{border-bottom:none;}
-  .demo-row .t{color:var(--muted); white-space:nowrap;}
 
   /* The two direction buttons from the share tab. */
   .demo-pick{display:flex; gap:8px; margin-top:8px;}
@@ -581,7 +561,7 @@
     -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.45) 16%, #000 36%, #000 64%, rgba(0,0,0,.45) 84%, transparent 100%);
     mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.45) 16%, #000 36%, #000 64%, rgba(0,0,0,.45) 84%, transparent 100%);}
   .sightband.sb{background:var(--maroon);}
-  /* The three ages of one sighting, in the sightings card. */
+  /* The three ages of one sighting. */
   .ages{display:grid; gap:10px; margin-top:4px;}
   .ages .row{display:grid; grid-template-columns:7.5em 1fr; align-items:center; gap:10px; font-size:var(--fs-label); color:var(--muted); font-weight:700; letter-spacing:.02em; text-transform:uppercase;}
   .ages .track{position:relative; height:26px;}
@@ -909,8 +889,7 @@
   .pop .buslink{display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 2px; font-weight:800; color:var(--brand-ink);}
   .pop .pride{width:100%; margin:0 0 7px; border-radius:var(--r-s); overflow:hidden;}
   .pop .pwhere{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
-  .pop .wrongbtn, .demo-row .wrongbtn{white-space:nowrap; font-size:var(--fs-cap); font-weight:700; color:var(--muted); text-decoration:underline;}
-  .demo-row .wrongbtn{display:block; text-align:right;}
+  .pop .wrongbtn{white-space:nowrap; font-size:var(--fs-cap); font-weight:700; color:var(--muted); text-decoration:underline;}
   /* The bus on the road (index.html's .rideart rules): the road, the posts
      and the bushes scroll past, the wheels turn and the coach rocks. */
   .rideart{display:block; width:100%; height:auto;}
@@ -1265,37 +1244,12 @@
 
   <!-- ================= SIGHTINGS ================= -->
   <!-- Hidden by the script at the foot of this page when the route has the
-       board switched off, with its link in the list at the top. Ids, because
+       glow switched off, with its link in the list at the top. Ids, because
        that is what the script hangs on; test-boot.js checks they are still
        here. -->
   <div class="card reveal" id="sightingsGuide">
     <span class="badge">Sightings</span>
-    <h2>Nobody sharing? Post a sighting</h2>
-    <p>Saw a bus? Pick the direction, the nearest place, and the time if it
-      was not just now. The strip then shows a <b>glowing stretch</b> where
-      that bus probably is by now, moving along as the minutes pass. Did it
-      just leave the terminal? Pick <b>Just left</b>.</p>
-    <figure>
-      <div class="demo" aria-hidden="true">
-        <div class="demo-fold">
-          <span class="lbl">
-            <span class="cap">Sightings</span>
-            <span class="val">2 recent sightings posted</span>
-          </span>
-          <span class="chev"><svg class="gi" aria-hidden="true"><use href="#i-chev"/></svg></span>
-        </div>
-        <div class="demo-seg" style="margin:10px 0 8px">
-          <span class="on-n">▲ Northbound</span><span>▼ Southbound</span>
-        </div>
-        <div class="demo-field filled">Amadeo</div>
-        <div class="demo-field filled">6:42 AM</div>
-        <div style="margin-top:10px">
-          <div class="demo-row"><span>▲ Northbound at Amadeo, 6:42 AM</span><span class="t">8m ago<span class="wrongbtn">Wrong?</span></span></div>
-          <div class="demo-row"><span>▼ Southbound at Kawit</span><span class="t">40m ago<span class="wrongbtn">Wrong?</span></span></div>
-        </div>
-      </div>
-      <figcaption>Picked, not typed. Tap <b>Sightings</b> to open it. Looks made up? Tap <b>Wrong?</b> to tell the organizer.</figcaption>
-    </figure>
+    <h2>A glow is a bus someone saw</h2>
     <p>The glow is shaped like a bell. It is densest where the bus most
       likely is and thins out towards where it would be only if the trip were
       unusually fast or slow. The longer since the sighting, the wider and
@@ -1620,7 +1574,7 @@ document.documentElement.className = 'js';
   for (var i=0;i<items.length;i++) io.observe(items[i]);
 })();
 
-// The sightings board can be switched off per route from the admin page, and
+// The sightings glow can be switched off per route from the admin page, and
 // a guide that explains a feature the reader cannot find is worse than one
 // that is a little short. So ask.
 //

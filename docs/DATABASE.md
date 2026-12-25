@@ -91,6 +91,10 @@ column is left in place, and takes NULL now, which on the live database it did
 not; nothing writes anything else to it and nothing returns it.
 
 ### sightings
+Since December 2026 no page posts one: the box riders used was taken off the
+tracker. The table, `add_sighting` and `get_sightings` are untouched, and a row
+that does turn up glows on the strip and is listed on the admin page.
+
 `sid` (identity, used by admin delete), `route_key`, `route_slug`, `body`,
 `created_at`.
 
@@ -203,7 +207,7 @@ Both window sets go through the same loop, so a weekend error names
 
 The two booleans are display switches, set from `admin.html`, and **absent
 means on** for both, so a route whose stored settings predate a switch keeps
-what it already had. `sightings_enabled` shows or hides the sightings board
+what it already had. `sightings_enabled` shows or hides the sightings' glow
 (`docs/ARCHITECTURE.md` has what "hidden" does and does not lock).
 `parol_enabled` lets the tracker hang a parol and a string of lights in its
 header from 1 September to 6 January; the season itself is worked out on the
@@ -571,8 +575,8 @@ one thing this table must not do.
 never was, can leave a rider waiting at the roadside for nothing, and until
 this only an organizer watching the admin page could notice. Google Play also
 expects an app whose content comes from its users to let them report it.
-"Not a real bus?" in a bus's popup and "Wrong?" on each sighting call
-`say_wrong`; `admin_list_wrong` gives the admin page a count per bus (by real
+"Not a real bus?" in a bus's popup calls `say_wrong`, and so did "Wrong?" on
+each sighting until the box that listed them went in December 2026; `admin_list_wrong` gives the admin page a count per bus (by real
 session id, which Stop takes) and per sighting (by `sid`, which Delete takes).
 
 It is built the way salamat is, and for the same reasons:

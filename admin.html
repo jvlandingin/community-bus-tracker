@@ -371,7 +371,7 @@
 
   <div class="card">
     <span class="badge">SIGHTINGS</span>
-    <div class="hint" style="margin-top:8px;">Posted by anyone, no key needed. Delete spam here; the rest expire on their own. Riders can tap <b>Wrong?</b> on a sighting, and how many did shows in red beside it.</div>
+    <div class="hint" style="margin-top:8px;">Riders can no longer post these in the app, so this list should stay empty. Delete anything that turns up; it also expires on its own.</div>
 
     <!-- The switch lives here rather than in Freshness + limits, which is
          folded away: this is the card an organizer already opens to look at
@@ -379,15 +379,15 @@
     <label class="check" for="sightingsOn">
       <input type="checkbox" id="sightingsOn">
       <span>
-        <b>Show the sightings board to riders</b>
-        <span class="sub">Off hides the whole board on the tracker: no posting box, no list, and no dashed marks on the route strip. Nothing is deleted, and turning it back on restores everything within a minute.</span>
+        <b>Show sightings on the route strip</b>
+        <span class="sub">A sighting glows on the strip where that bus probably is by now. Off hides the glow and its lines in the guide. Nothing is deleted, and turning it back on restores it within a minute.</span>
       </span>
     </label>
     <div class="row" style="margin-top:10px;">
       <button class="big btn-primary" onclick="saveSettings()">Save</button>
     </div>
     <div id="sightStatus"></div>
-    <div class="hint warn" style="margin-top:10px;">Honest limit: this hides the board, it does not lock it. Posting needs no key, so somebody who worked out the call could still add one while it is switched off. Riders would never see it and it expires on its own, but it would still turn up in this list.</div>
+    <div class="hint warn" style="margin-top:10px;">Honest limit: the app has no box to post from, but the database still takes a post with no key from somebody who works out the call. While this is on, riders would see its glow. While it is off they never would, and it would still turn up in this list.</div>
 
     <div id="sightingList" style="margin-top:6px;"></div>
   </div>
@@ -1049,7 +1049,7 @@ async function refreshSightings(){
     return '<div class="item"><div>'+esc(s.body)+saidWrong(WRONG.sighting[s.sid]||0, 'wrong')+
       '<div class="meta">'+timeAgo(Date.parse(s.created_at))+' ago</div></div>'+
       '<button class="small btn-danger" onclick="delSighting('+s.sid+')">Delete</button></div>';
-  }).join('') : '<div class="hint">No sightings on the board.</div>';
+  }).join('') : '<div class="hint">No sightings.</div>';
 }
 async function delSighting(sid){
   const res = await rpc('admin_delete_sighting', { p_slug:CFG.ROUTE_SLUG, p_admin:adminKey, p_sid:sid });

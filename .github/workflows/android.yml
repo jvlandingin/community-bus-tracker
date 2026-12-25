@@ -108,12 +108,6 @@ jobs:
           timeout 300 sh -c "until [ \"\$($SDK/platform-tools/adb shell getprop sys.boot_completed | tr -d '\\r')\" = 1 ]; do sleep 2; done"
       - name: Lock it
         run: node mobile/check/check.js mobile/android/app/build/outputs/apk/debug/app-debug.apk check-out ${{ matrix.part }}
-      - name: Pictures in the log, for now
-        if: always()
-        run: |
-          for f in check-out/*.png; do
-            ffmpeg -v error -y -i "$f" -vf scale=720:-1 -q:v 5 "${f%.png}.jpg" && echo "@@PIC $(basename "${f%.png}")" && base64 -w 4000 "${f%.png}.jpg" && echo "@@END"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -2928,8 +2928,8 @@ everything stops. On a bus it rings for getting off.
   `MainActivity`; an app from before it finds no plugin and keeps Buzz once.
 - **The page has to be kept from freezing.** An Android WebView freezes a page
   that has been hidden for five minutes. The plugins can still call it, but
-  its timers stop and no answer to a request is ever read, so the first
-  version went quiet after five minutes on the lock screen, which only an
+  its timers stop and no answer to a request is read until it is opened, so the
+  first version went quiet after five minutes on the lock screen, which only an
   emulator showed. So with every tick, once a minute at most, the plugin tells
   the page it is on the screen for two seconds, which starts the count again.
   Nothing is drawn, and the page is told first (`glimpsed()`), so a locked

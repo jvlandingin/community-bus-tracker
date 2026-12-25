@@ -60,10 +60,14 @@ jobs:
   # served by the check itself with one made-up bus, so it touches neither the
   # live site nor the database. mobile/check/check.js.
   locked:
-    name: On a locked phone (emulator)
+    name: On a locked phone, ${{ matrix.part }}
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [alert, reminder, trip]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -103,20 +107,22 @@ jobs:
           timeout 180 "$SDK/platform-tools/adb" wait-for-device || { cat emulator.log; exit 1; }
           timeout 300 sh -c "until [ \"\$($SDK/platform-tools/adb shell getprop sys.boot_completed | tr -d '\\r')\" = 1 ]; do sleep 2; done"
       - name: Lock it
-        run: node mobile/check/check.js mobile/android/app/build/outputs/apk/debug/app-debug.apk check-out
+        run: node mobile/check/check.js mobile/android/app/build/outputs/apk/debug/app-debug.apk check-out ${{ matrix.part }}
+        env:
+          DIAG: '1'
       # TEMPORARY, for reading them where artifacts cannot be downloaded.
       - name: Pictures in the log
         if: always()
         run: |
           for f in check-out/*.png; do
             [ -e "$f" ] || continue
-            ffmpeg -v error -y -i "$f" -vf scale=720:-1 -q:v 5 "${f%.png}.jpg" 2>/dev/null || python3 -c "from PIL import Image; import sys; i=Image.open(sys.argv[1]).convert('RGB'); i.resize((720, i.height*720//i.width)).save(sys.argv[2], quality=80)" "$f" "${f%.png}.jpg" || cp "$f" "${f%.png}.jpg"
+            ffmpeg -v error -y -i "$f" -vf scale=720:-1 -q:v 5 "${f%.png}.jpg" 2>/dev/null || cp "$f" "${f%.png}.jpg"
             echo "@@PIC $(basename "${f%.png}")"; base64 -w 4000 "${f%.png}.jpg"; echo "@@END"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: locked-phone-check
+          name: locked-phone-${{ matrix.part }}
           path: |
             check-out/
             emulator.log

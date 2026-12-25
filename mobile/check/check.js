@@ -16,7 +16,7 @@
 // phone makers whose battery savers stop apps stock Android leaves alone.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
-const ROOT = path.join(__dirname, '..', '..'), APK = process.argv[2], OUT = process.argv[3] || 'check-out';
+const ROOT = path.join(__dirname, '..', '..'), APK = process.argv[2], OUT = process.argv[3] || 'check-out', PART = process.argv[4] || 'alert';
 const PKG = 'org.communitybustracker.app', PORT = 8080;
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -24,6 +24,7 @@ let fail = 0;
 const t0 = Date.now(), clock = () => ((Date.now() - t0) / 1000).toFixed(0).padStart(4) + 's ';
 const say = m => console.log(clock() + m);
 const check = (c, label, note) => { console.log((c ? 'PASS  ' : 'FAIL  ') + label + (note ? '   ' + note : '')); if (!c) fail++; };
+const MIN = 60000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 120000 });
 const sh = (...a) => { try { return adb('shell', ...a); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
@@ -32,11 +33,12 @@ const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileS
 // ---- the site, and a database with one bus in it ------------------------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.woff2': 'font/woff2', '.png': 'image/png' };
 const stop = n => { const l = fs.readFileSync(path.join(ROOT, 'config.txt'), 'utf8').split(/\r?\n/).find(x => x.startsWith('STOP') && x.includes(n)); const p = l.split('=')[1].split('|'); return { name: p[0].trim(), lat: +p[1], lng: +p[2] }; };
-let bus = null, asked = [];
+let bus = null, asked = [], wrote = [];
 http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]), fn = (/\/rpc\/(\w+)/.exec(u) || [])[1];
   if (fn) {
     if (fn === 'get_positions') asked.push(Date.now());
+    if (/position/.test(fn) && /^set/.test(fn)) wrote.push(Date.now());
     const body = fn === 'get_positions' ? (bus ? [{ pub_id: 'c1'.repeat(16), direction: 'north', bus_label: '98018', speed: 9, is_self: false, thanks: 0, ...bus, updated_at: new Date().toISOString() }] : [])
       : fn === 'get_settings' ? { settings: { open_sharing: true }, notice: null } : fn === 'get_sightings' ? [] : null;
     req.resume();
@@ -66,8 +68,8 @@ async function page() {
           await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
           let n = 0; const wait = {};
           ws.onmessage = m => { const d = JSON.parse(m.data); if (wait[d.id]) { wait[d.id](d); delete wait[d.id]; } };
-          const ev = expr => new Promise((ok, no) => {
-            const id = ++n; wait[id] = d => d.result && !d.result.exceptionDetails ? ok(d.result.result.value) : no(new Error(JSON.stringify(d.result || d.error)));
+          const ev = (expr, ms) => new Promise((ok, no) => {
+            const id = ++n; setTimeout(() => no(new Error('no answer to ' + expr.slice(0, 60))), ms || 20000); wait[id] = d => d.result && !d.result.exceptionDetails ? ok(d.result.result.value) : no(new Error(JSON.stringify(d.result || d.error)));
             ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true } }));
           });
           if (await ev('typeof mapReady !== "undefined" && mapReady && !!window.Capacitor')) return { ev, close: () => ws.close() };
@@ -103,7 +105,9 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   await p.ev(`localStorage.setItem('wt-lowdata','1'); localStorage.setItem('wt-guide-seen','1'); location.reload()`).catch(() => {});
   p.close(); await sleep(4000); p = await page();
 
-  console.log('\n=== 1. the bus alert, on a locked phone ===');
+  if (PART === 'trip') { await trip(p); return done(); }
+  if (PART === 'reminder') { await reminder(p); return done(); }
+  console.log('\n=== the bus alert, on a locked phone ===');
   const me = stop('Javalera'), far = stop('Amadeo (Highway)'), mid = stop('Balite'), near = stop('Panungyanan');
   bus = far;
   await p.ev(`setMyStop(${JSON.stringify(me.name)}, ${me.lat}, ${me.lng}); lastPositionsAt = 0; pollPositions()`);
@@ -120,11 +124,20 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   sh('dumpsys', 'deviceidle', 'enable'); sh('dumpsys', 'deviceidle', 'force-idle');
   say('locked, ' + sh('dumpsys', 'deviceidle', 'get', 'deep').trim());
   asked = [];
-  const from = Date.now(), MIN = 60000;
+  const from = Date.now();
   await sleep(7 * MIN);
   const gaps = asked.map((x, i) => (x - (i ? asked[i - 1] : from)) / 1000);
   check(asked.length >= 6 && Math.max(...gaps) < 90 && Date.now() - asked[asked.length - 1] < 90000,
     'seven minutes locked and in Doze, it asks every minute, well past the five after which Android slows a hidden page', gaps.map(g => g.toFixed(0)).join(', ') + ' s apart');
+  if (process.env.DIAG) {
+    for (const [name, x] of [['time', 'Date.now()'], ['hidden', 'document.hidden'], ['alert', 'JSON.stringify(ALERT)'], ['promise', 'Promise.resolve(1)'],
+      ['timer', 'new Promise(r => setTimeout(() => r(1), 50))'], ['locks', "navigator.locks ? navigator.locks.request('x', () => 1) : 'none'"],
+      ['response', "new Response('hi').text()"], ['plugin', 'Capacitor.Plugins.LocalNotifications.checkPermissions().then(JSON.stringify)'],
+      ['rpc', "rpc('get_positions', { p_slug:'x' }).then(r => JSON.stringify(r).length)"], ['beat', "Capacitor.Plugins.BusWatch.beat({ text:'x', every:60 }).then(() => 'ok')"]])
+      say('  ' + name + ': ' + await p.ev(x, 6000).catch(e => 'STUCK ' + e.message.slice(0, 80)));
+    say(notes().map(n => n.title + ' / ' + n.text).join(' | '));
+    console.log(adb('logcat', '-d', '-v', 'time').split('\n').filter(l => /BusWatch|event tick|freez|frozen|chromium|ForegroundService|FGS/i.test(l) || (/Capacitor/.test(l) && /beat|CapacitorHttp/.test(l))).slice(-160).map(l => 'LOG ' + l.slice(0, 220)).join('\n'));
+  }
   check(/^(IDLE|IDLE_MAINTENANCE)$/m.test(sh('dumpsys', 'deviceidle', 'get', 'deep')), 'the phone was still in Doze');
   bus = mid; await sleep(65000);
   asked = []; await sleep(65000);
@@ -143,7 +156,7 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   check(!/fibi:buswatch/.test((sh('dumpsys', 'power').split('Wake Locks:')[1] || '').split('\n\n')[0]), 'and the wake lock with it, so the phone can sleep');
   sh('dumpsys', 'deviceidle', 'unforce'); sh('dumpsys', 'battery', 'reset');
 
-  console.log('\n=== 2. closed while it is on ===');
+  console.log('\n=== closed while it is on ===');
   await unlock(); open(); await sleep(2000);
   bus = far;
   await p.ev(`lastPositionsAt = 0; pollPositions().then(function(){ return toggleAlert(true); })`);
@@ -153,10 +166,11 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   if (task) sh('am', 'stack', 'remove', task);
   const off = await waitNote(/Bus alert is off/, 20000);
   check(!!off, 'the app swiped away, a notification says the alert is off', off ? off.text : 'task ' + task);
-  p.close();
+  done();
+})().catch(broke);
 
-  console.log('\n=== 3. the reminder to share ===');
-  open(); await sleep(3000); p = await page();
+async function reminder(p) {
+  console.log('\n=== the reminder to share ===');
   const inMin = async m => p.ev(`(function(){ var d = new Date(Date.now() + ${m} * 60000), z = function(n){ return (n < 10 ? '0' : '') + n; };
     localStorage.setItem('wt-remind', JSON.stringify({ days:[0,1,2,3,4,5,6], north:z(d.getHours()) + ':' + z(d.getMinutes()), south:'' }));
     d.setSeconds(0, 0); return armRemind().then(function(ok){ syncRemindRow(); return ok ? d.getTime() : 0; }); })()`);
@@ -192,7 +206,33 @@ const between = (a, b, f) => ({ lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (
   say('back'); await sleep(5000);
   r = await waitNote(/Share your bus/, Math.max(30000, due - Date.now() + 5 * MIN));
   check(!!r, 'and after a restart, without opening the app', r ? late() : 'never');
+}
 
+// A trip with the phone locked, which the app has done since October and
+// nothing had ever watched from here: the bus keeps being sent, past the same
+// five minutes.
+async function trip(p) {
+  console.log('\n=== sharing a bus, on a locked phone ===');
+  const a = stop('Javalera'), b = stop('SM City General Trias');
+  let f = 0;
+  const move = setInterval(() => { f = Math.min(1, f + .004); const at = between(a, b, f); try { adb('emu', 'geo', 'fix', String(at.lng), String(at.lat)); } catch (e) {} }, 3000);
+  await sleep(4000);
+  await p.ev(`switchTab('share'); pickDir('north'); startSharing()`);
+  await sleep(15000);
+  shot('8-trip');
+  check(wrote.length > 0, 'a trip starts', wrote.length + ' positions sent');
+  lock(); await sleep(3000);
+  sh('dumpsys', 'battery', 'unplug'); sh('dumpsys', 'deviceidle', 'enable'); sh('dumpsys', 'deviceidle', 'force-idle');
+  const from = Date.now(); wrote = [];
+  await sleep(9 * 60000);
+  const per = []; wrote.forEach(t => { const m = Math.floor((t - from) / 60000); per[m] = (per[m] || 0) + 1; });
+  const each = Array.from({ length: 9 }, (_, i) => per[i] || 0);
+  check(each.every(n => n > 0), 'nine minutes locked and in Doze, the bus is still being sent every minute', each.join(', ') + ' a minute');
+  clearInterval(move);
+}
+
+function done() {
   console.log(fail ? `\n${fail} FAILED` : '\nALL PASS');
   process.exit(fail ? 1 : 0);
-})().catch(e => { console.log('FAIL  ' + (e && e.stack || e)); try { shot('error'); fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb('logcat', '-d', '-t', '3000')); } catch (x) {} process.exit(1); });
+}
+function broke(e) { console.log('FAIL  ' + (e && e.stack || e)); try { shot('error'); fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb('logcat', '-d', '-t', '3000')); } catch (x) {} process.exit(1); }

@@ -11608,10 +11608,12 @@ function start(){
   readFollowLink();
   if (!mapReady){
     initMap(); buildTicks(); buildSightingPlaces(); renderHours();
-    renderSourceLink(); renderContactLine(); renderAppLine(); renderQrSwitch(); syncRemindRow(); if (loadRemind()) armRemind(); mapReady=true;
+    renderSourceLink(); renderContactLine(); renderAppLine(); renderQrSwitch(); mapReady=true;
     if (!privacyFromLink()) walkFromLink();
     // After a tour asked for in the link has had its chance to start.
     setTimeout(recoverTrip, 600);
+    // The reminder to share, set again for the two weeks from now (the app).
+    syncRemindRow(); if (loadRemind()) armRemind();
   }
   if (running) return;
   running=true;

@@ -1103,9 +1103,9 @@ their bus on the map. `setShareUI()` runs on every GPS fix, so it redraws the
 card only on the transition, when that copy is still hidden.
 
 The buzz still needs the page on screen: `navigator.vibrate` does nothing in
-a pocket with the screen locked. That is the honest limit of the website; a
-lock-screen alert would belong to the Android app's notification code, and
-has not been built.
+a pocket with the screen locked. That is the honest limit of the website; the
+Android app's alert has no such limit ("The bus alert", under "The Android
+app").
 
 **Stop takes the bus off its sharer's own map at once** (October 2026). Until
 then it stayed in `BUSES` until the next poll, so the card, back to waiting
@@ -2906,6 +2906,42 @@ to `main` reaches every installed copy with no review by Play. The answers
 Play Console holds (data safety, permissions, the location declaration) are
 kept in `mobile/README.md` and change in the same commit as anything that
 changes what leaves a phone, as the privacy panel does.
+
+**The bus alert** (December 2026). Until then the app was for sharers only and
+a waiting rider had no reason to install it. In the app, the saved stop's
+card now offers "Alert me at two stops away, even locked" where the browser
+has "Buzz once", with a bus on the map or none yet. Switched on, a silent
+notification stays up and says where the bus is ("About 5 stops before
+Javalera · 6.2 km", never minutes); at two stops or fewer it rings, once, and
+everything stops. On a bus it rings for getting off.
+
+- **The stop still never leaves the phone,** so no server can push this: it
+  would have to know who is waiting where. The phone asks for the buses as an
+  open map does and works the rest out itself. Nothing new is sent, stored or
+  remembered, and a locked phone is not counted as watching.
+- **Android's half is a timer.** `BusWatchService` keeps the notification, a
+  wake lock and a clock, and says "tick" to the page; it knows no stop, no
+  bus and no server. The page polls, measures with the card's own functions
+  and decides (the BUS ALERT block, `toggleAlert()`, `alertCheck()`), so the
+  logic has the website's tests and no second copy. It is the app's first
+  native code of its own, `BusWatchPlugin.java` beside it, registered in
+  `MainActivity`; an app from before it finds no plugin and keeps Buzz once.
+- **Once a minute, and every 20 seconds within 8 km** (`alertPace()`). A minute
+  is under two km of highway, so nothing is missed, and most of a wait is the
+  slow half. Two hours at most, ended by the service itself.
+- **It never stops in silence while someone is counting on it.** The page
+  answers every tick; three minutes without one, the app swiped away, the
+  guide opened or the two hours up, and a notification says the alert is off.
+  With no signal the notification says so rather than leaving an old place.
+- **Switched on with a bus already near,** it waits for that bus to be next,
+  or for another: whoever switched it on was looking at the card.
+- **Not while sharing.** The trip has its own service, and arriving at the
+  saved stop already asks "Getting off here?" on a locked phone.
+
+The service is of type `dataSync`, Android's name for fetching data off
+screen, which Play wants declared with a video (`mobile/README.md`). Unlike
+everything else here it needs a new bundle to reach a phone. What it costs in
+battery has not been measured. `test-boot.js` section 20.
 
 ## Testing
 

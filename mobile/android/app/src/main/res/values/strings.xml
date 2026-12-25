@@ -12,4 +12,6 @@
          how the sharer knows, from any app, that they are still live. -->
     <string name="capacitor_background_geolocation_notification_channel_name">Sharing a bus</string>
     <string name="capacitor_background_geolocation_notification_icon">drawable/ic_tracking</string>
+    <!-- The bus alert while it watches, in Android's notification settings. -->
+    <string name="bus_watch_channel">Watching for your bus</string>
 </resources>

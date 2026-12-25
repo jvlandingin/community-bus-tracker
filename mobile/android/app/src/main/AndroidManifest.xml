@@ -33,6 +33,16 @@
             android:exported="false"
             tools:replace="android:exported" />
 
+        <!-- The bus alert (BusWatchService): it wakes the page every 20 to 60
+             seconds to fetch where the buses are, for as long as a rider
+             waits for one and two hours at most, started only by their tap
+             on the switch. dataSync is Android's name for fetching data
+             while the app is not on the screen. -->
+        <service
+            android:name=".BusWatchService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -52,6 +62,13 @@
          navigator.vibrate, which the WebView quietly ignores without this.
          A normal permission: nothing is asked of the user. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- The bus alert's service, and the wake lock its timer needs with the
+         screen off. Normal permissions: nothing is asked of the user but to
+         allow notifications. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Location, the foreground service and notifications arrive merged in
          from the background-geolocation plugin's own manifest. There is

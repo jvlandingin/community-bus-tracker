@@ -25,6 +25,24 @@ community and in the database, nowhere else. Refer to "the current share key".
 
 ---
 
+## 2026-12-25: An alert on a locked phone
+
+The second of the three. "Buzz once" only ever worked with the page on the
+screen, which is not where a phone is while its owner waits. The app can now
+keep looking with the phone locked and ring at two stops away, or for getting
+off. It is the app's first use for someone who only waits, so the flyer's
+"nothing to download" stays true for watching but the app is no longer for
+sharers alone; the listing's description may want a line about it.
+
+It needs a new release on Google Play, and Play will ask about the new
+foreground service, with a video. The rest of the app is unchanged until
+then, because an older app finds no plugin and offers Buzz once as before.
+**Not yet checked:** a real wait on a real phone, the battery it uses, and
+the phones that kill background apps (`mobile/README.md`, the list at the
+end).
+
+---
+
 ## 2026-12-25: A stop for each direction
 
 The first of three additions the maintainer asked for from a list of what the

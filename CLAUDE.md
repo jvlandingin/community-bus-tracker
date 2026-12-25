@@ -654,6 +654,15 @@ the phone's share sheet through `appSendFile()` and the Share plugin, because
 a WebView has no `navigator.share` and drops downloads silently. A browser API
 that works in Chrome may do nothing in the app, so a feature that saves a
 file, shares, vibrates or opens a link is tried in the app before it ships.
+**The bus alert is the one exception, and holds no logic** (December 2026):
+`BusWatchPlugin.java` and `BusWatchService.java` are a notification, a wake
+lock and a timer that wakes the page every 20 to 60 seconds, two hours at
+most, while a rider waits with the phone locked. The page polls, decides with
+the saved stop's own functions and rings once at two stops away (the BUS
+ALERT block, `alertCheck()`), so the stop still never leaves the phone and
+nothing new is sent or stored. It replaces "Buzz once" on the card where the
+plugin exists, never speaks of minutes, and says so whenever it stops short
+of ringing. `docs/ARCHITECTURE.md`, "The bus alert"; `test-boot.js` section 20.
 **It goes out through Google Play** (October 2026). Play keeps the app's
 signing key and the repository's secrets hold only the upload key, which
 `android-release.yml`, run by hand, checks before it builds the bundle; no

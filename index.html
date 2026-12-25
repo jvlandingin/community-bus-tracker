@@ -611,6 +611,9 @@
   }
   .way.on{flex-shrink:0; max-width:calc(100% - 68px); background:var(--mine-soft); border-color:var(--mine); color:var(--mine-ink);}
   .ride-acts{flex:0 0 auto; display:flex; gap:6px;}
+  /* The app's alert switch, on a card with no bus on it: a row of its own. */
+  .mystop-live{flex-wrap:wrap;}
+  .mystop-live > .buzz{flex:1 0 100%;}
   .ride .edit{
     flex:0 0 auto; min-height:34px; padding:0 12px; border-radius:var(--r-s);
     border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
@@ -2031,7 +2034,7 @@
       <h4 class="ok">If you're just watching the map</h4>
       <p>The app never asks for your location on its own, and you can use the whole map without ever giving it. No account, no name, no phone number. We can't see who is watching.</p>
       <p>Two things can use your location if <b>you</b> ask them to, and neither one sends it anywhere: the location button on the map, which draws a dot where you are, and “Use my current location” in the stop picker, which finds the nearest stop to you. Both work entirely inside your phone. <b>Your location is never transmitted, never stored on our side, and no other visitor can see it.</b> The dot switches itself off when you close the page or the app.</p>
-      <p>If you save a stop, or one for each direction, it is kept on your device and the distance to the bus is worked out there too — the page already knows where the buses are, so nothing extra is asked of the server and nothing about you is sent to it. Searching for a stop or a place happens on your phone as well: the list of places along the route comes whole from this site, so <b>what you type is never sent</b>. If you tell a bus's popup “I'm on this bus”, the card follows that bus to your stop instead; which bus you picked is kept only until you close the page or the app, and is never sent either. Nor is how far you rode it, which your phone works out to decide one thing: when you tap “I got off” after riding at least a kilometre, and that bus's sharer accepts tips, you are asked if you want to say thanks with a tip. Your phone asks our server for that one bus's QR or number to show you, and nothing more. If you pay it, you pay it in your own payment app, like any QR; <b>this app never learns whether you did, or how much</b>.</p>
+      <p>If you save a stop, or one for each direction, it is kept on your device and the distance to the bus is worked out there too — the page already knows where the buses are, so nothing extra is asked of the server and nothing about you is sent to it. Searching for a stop or a place happens on your phone as well: the list of places along the route comes whole from this site, so <b>what you type is never sent</b>. In the Android app the stop's card can also alert you when a bus is two stops away with the phone locked: while that is on, <b>a notification stays up</b>, the app keeps asking where the buses are, as an open map does, and works out on your phone when one is near. Your stop is still never sent, and the alert ends when it rings, when you switch it off, or after two hours. If you tell a bus's popup “I'm on this bus”, the card follows that bus to your stop instead; which bus you picked is kept only until you close the page or the app, and is never sent either. Nor is how far you rode it, which your phone works out to decide one thing: when you tap “I got off” after riding at least a kilometre, and that bus's sharer accepts tips, you are asked if you want to say thanks with a tip. Your phone asks our server for that one bus's QR or number to show you, and nothing more. If you pay it, you pay it in your own payment app, like any QR; <b>this app never learns whether you did, or how much</b>.</p>
       <p>One thing is counted automatically, and it is worth saying plainly: while this page is open it sends a random ID every minute, so the organizer, and anyone sharing a bus, can see <b>how many</b> devices have the map open right now — a single number, nothing more. The ID is made up fresh by this tab, it isn't linked to you, your phone or anything else you do here, and it is <b>deleted three minutes after you close the page</b>. There is no way to go from that number back to a person, and no record of it is kept afterwards.</p>
       <p>One more thing can leave your device, and only if you tap it: <b>Salamat</b>, on a bus, to thank whoever is carrying the phone. What's stored is a scrambled value that can't be traced back to you, can't be matched against anything else here, and exists only so a second tap on the same bus isn't counted twice — not your ID, not your location, not which bus you're on. <b>It is deleted the moment that trip ends.</b> Only the person sharing that bus can see the number. On our side it never adds up across trips: <b>no running total is kept for any driver or any bus on the server.</b> The sharer's own phone adds theirs up for their bus in My tickets, and that never leaves it.</p>
       <p>And one more, also only if you tap it: <b>Not a real bus?</b>, on a bus, <b>Wrong?</b>, on a sighting, or <b>Report</b>, on a sharer's tip number or QR, to tell the organizer something looks wrong. It is stored the same scrambled way as Salamat, so it can't be traced back to you and a second tap isn't counted twice. <b>Only the organizer sees how many</b>, not the sharer and not other riders, and it is deleted when that trip ends or the sighting expires. Nothing happens on its own: the organizer looks and decides.</p>
@@ -7008,6 +7011,51 @@ function stopSearch(q, stops, places){
 }
 // ---- END MY STOP -------------------------------------------------------
 
+// ---- THE BUS ALERT (unit tested) ---------------------------------------
+// Your bus, on a locked phone (December 2026). The card's "Buzz once" needs
+// the page on the screen, because a browser stops a page nobody is looking
+// at. The Android app does not have to: while the alert is on, its BusWatch
+// plugin (mobile/) keeps a notification up and wakes this page every so
+// often, the page asks for the buses as it always does, and everything about
+// what is near and what to say is worked out here, by the card's own sums.
+// The stop never leaves the phone and the server is asked nothing it is not
+// asked by an open map. Two stops away, as the card says it, never minutes.
+//
+// It rings once and is over: one bus, one alert, and the phone goes back to
+// sleep. It also ends by itself after two hours, and says so.
+const ALERT_MINUTES = 120;
+// How long until the next look: a bus further off than this is asked about
+// once a minute, which at highway speed is less than two km of road.
+const ALERT_FAR_KM = 8, ALERT_NEAR_S = 20, ALERT_FAR_S = 60;
+function alertPace(info){ return info && !info.passed && info.km <= ALERT_FAR_KM ? ALERT_NEAR_S : ALERT_FAR_S; }
+function alertLevel(info){ const st = info && !info.passed ? rideState(info) : ''; return st === 'here' ? 2 : st === 'near' ? 1 : 0; }
+function alertKm(km){ return km < 0.5 ? 'under 500 m' : km < 10 ? km.toFixed(1) + ' km' : Math.round(km) + ' km'; }
+// The notification while it watches, which is also where the bus is, on the
+// lock screen, without opening anything.
+function alertLine(info, stop, riding, online){
+  if (!online) return 'No connection. Still trying.';
+  if (info && info.passed) return 'Your bus has passed ' + stop + '.';
+  if (!info) return riding ? 'Your bus isn’t on the map right now.' : 'No bus coming to ' + stop + ' yet.';
+  return (info.stops === 0 ? 'Next stop is ' + stop : 'About ' + info.stops + (info.stops === 1 ? ' stop' : ' stops') + ' before ' + stop) +
+    ' · ' + alertKm(info.km);
+}
+// Whether to ring now. Switched on with a bus already close, it waits for
+// that bus to come closer still, or for another one: whoever switched it on
+// was looking at the card.
+function alertDue(info, from){
+  const lv = alertLevel(info);
+  if (!lv) return false;
+  return !(from && from.id === info.id && lv <= from.level);
+}
+function alertRing(info, stop, riding){
+  const here = alertLevel(info) === 2, bus = info.label ? 'Bus ' + info.label : riding ? 'Your bus' : 'The bus';
+  return {
+    title: here ? (riding ? 'Bababa na!' : 'Sakay na!') : 'Malapit na!',
+    body: bus + (info.stops === 0 ? '’s next stop is ' + stop : ' is about ' + info.stops + (info.stops === 1 ? ' stop' : ' stops') + ' before ' + stop) + '.'
+  };
+}
+// ---- END BUS ALERT -----------------------------------------------------
+
 // ---- My stop: storage, the picker, and the marks on the map -----------
 // The saved stop is the THIRD thing this app keeps between visits, after the
 // guide-seen dot and the theme choice; the kept tickets are the fourth, your
@@ -7057,7 +7105,14 @@ function persistMyStop(){
 // The way a rider's bus is going: a sharer's own, or the bus somebody said
 // they are on. Null for whoever is waiting.
 function ridingDir(){ return sharing ? shareDir : ABOARD ? ABOARD_DIR : null; }
-function waitWay(){ return stopWayNow(dirFilter, STOP_WAY, Math.floor(nowMins() / 60)); }
+// The clock is read when the page is opened or come back to, so the card
+// never changes stop at noon under somebody waiting at one.
+let CLOCK_HOUR = null;
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) CLOCK_HOUR = null; });
+function waitWay(){
+  if (CLOCK_HOUR === null) CLOCK_HOUR = Math.floor(nowMins() / 60);
+  return stopWayNow(dirFilter, STOP_WAY, CLOCK_HOUR);
+}
 function stopNow(){
   if (!MYSTOPS) return null;
   const riding = ridingDir();
@@ -7145,6 +7200,89 @@ function setBuzz(on){
   // A buzz now, when switching it on, is the only way to know the phone can.
   if (on){ try{ if (navigator.vibrate) navigator.vibrate(60); }catch(e){} }
 }
+// The alert's other half: the switch, the plugin and the notification (the
+// words and the sums are the BUS ALERT block above). ALERT is in memory only:
+// a page that closes takes its alert with it, and the plugin says so.
+let ALERT = null;         // {from:{id, level}} while it is on
+let CARD_NOW = null;      // what the card last measured: {info, riding}
+let POSITIONS_OK_AT = 0;  // when the buses last arrived, for "No connection"
+const ALERT_NOTE_ID = 7302, ALERT_CHANNEL = 'bus-near';
+function alertPlugin(){ return appPlugin('LocalNotifications') && appPlugin('BusWatch'); }
+function alertSwitchHtml(){
+  if (sharing || !alertPlugin()) return '';
+  return '<label class="buzz"><span>Alert me at two stops away, even locked</span>' +
+    '<input type="checkbox" onchange="toggleAlert(this.checked)"' + (ALERT ? ' checked' : '') + '></label>';
+}
+async function toggleAlert(on){
+  if (WALK) return;
+  if (!on){ stopAlert(); return; }
+  const ln = appPlugin('LocalNotifications'), bw = appPlugin('BusWatch');
+  if (!ln || !bw || !MYSTOP || ALERT) return;
+  let ok = false;
+  try{ const p = await ln.requestPermissions(); ok = !!p && p.display === 'granted'; }catch(e){}
+  if (!ok){ showToast('Allow notifications for this app first.'); renderBuses(); return; }
+  // The stop it is for is settled now, whatever noon does to the card.
+  if (stopsSplit(MYSTOPS) && !ABOARD) showStopFor(waitWay());
+  const c = CARD_NOW || {}, info = c.info;
+  if (alertLevel(info) === 2){ showToast('It’s almost here already.'); renderBuses(); return; }
+  ALERT = { from: info ? { id:info.id, level:alertLevel(info) } : null };
+  try{
+    // A channel of its own, so it sounds and shows over other apps, and can be
+    // set apart from the rest in Android's settings.
+    appQuiet(function(){ return ln.createChannel({ id:ALERT_CHANNEL, name:'Your bus is near', importance:4, visibility:1, vibration:true }); });
+    await bw.start({ title:'Watching for your bus', text:alertLine(info, MYSTOP.name, !!c.riding, true), every:alertPace(info),
+      minutes:ALERT_MINUTES, stop:'Stop', endTitle:'Bus alert is off',
+      timeText:'Two hours are up. Open the app to turn it on again.', lostText:'The app was closed. Open it to turn it on again.' });
+    showToast('You can lock your phone now.');
+  }catch(e){
+    ALERT = null;
+    showToast('Couldn’t start the alert. Try again.');
+  }
+  renderBuses();
+}
+function stopAlert(){
+  if (!ALERT) return;
+  ALERT = null;
+  const bw = appPlugin('BusWatch');
+  if (bw) appQuiet(function(){ return bw.stop(); });
+  renderBuses();
+}
+// After every drawing of the card: ring, or tell the notification where the
+// bus is now, which is also what tells the plugin this page is still here.
+function alertCheck(){
+  if (!ALERT || WALK) return;
+  if (!MYSTOP || sharing){ stopAlert(); return; }
+  const c = CARD_NOW || {}, bw = appPlugin('BusWatch'), ln = appPlugin('LocalNotifications');
+  const online = Date.now() - POSITIONS_OK_AT < 90000;
+  if (online && alertDue(c.info, ALERT.from)){
+    const n = alertRing(c.info, MYSTOP.name, c.riding);
+    appQuiet(function(){ return ln.schedule({ notifications:[{ id:ALERT_NOTE_ID, title:n.title, body:n.body, channelId:ALERT_CHANNEL, extra:{ go:'track' } }] }); });
+    stopAlert();
+    return;
+  }
+  // A bus that drew back, or another in its place, may ring at two stops again.
+  if (ALERT.from && (!c.info || c.info.id !== ALERT.from.id || !alertLevel(c.info))) ALERT.from = null;
+  const text = alertLine(c.info, MYSTOP.name, c.riding, online), every = alertPace(c.info);
+  if (text === ALERT.text && Date.now() - ALERT.beat < 15000) return;
+  ALERT.text = text; ALERT.beat = Date.now();
+  appQuiet(function(){ return bw.beat({ text:text, every:every }); });
+}
+(function(){
+  const bw = appPlugin('BusWatch');
+  if (!bw) return;
+  // Left over from a page that has gone: nothing here would answer it.
+  appQuiet(function(){ return bw.stop(); });
+  appQuiet(function(){ return bw.addListener('tick', function(){
+    if (!ALERT){ appQuiet(function(){ return bw.stop(); }); return; }
+    // Said before asking too, because a request with no signal may hang.
+    alertCheck();
+    if (Date.now() - lastPositionsAt > 8000) pollPositions(true).then(alertCheck, alertCheck);
+  }); });
+  // Stopped from its own notification, or by its two hours.
+  appQuiet(function(){ return bw.addListener('stopped', function(){ if (ALERT){ ALERT = null; renderBuses(); } }); });
+  // Leaving the page (the guide is a tap away) ends it, out loud.
+  window.addEventListener('pagehide', function(){ if (ALERT) appQuiet(function(){ return bw.stop({ lost:true }); }); });
+})();
 // The sharing tab's road, folded until asked for (ROAD). The card is drawn
 // again at once, so the road is where the bus is now.
 function toggleRoad(){
@@ -7211,6 +7349,7 @@ function renderMyStop(shown, all){
     trip.innerHTML = sharing ? html : '';
   }
   rideStart();
+  alertCheck();
 }
 function myStopCardHtml(shown, all){
   // Riding: a sharer always is, and anyone else once they have said which
@@ -7220,6 +7359,7 @@ function myStopCardHtml(shown, all){
   const mine = riding ? aboardBus(all, sharing ? null : ABOARD) : null;
   if (mine && !sharing) ABOARD_DIR = mine.direction;
   syncStopNow();
+  CARD_NOW = { info:null, riding:riding };
   if (!MYSTOP){
     RIDE_LAST = '';
     return '<button type="button" class="mystop-btn" onclick="openStopPicker()">' +
@@ -7234,6 +7374,7 @@ function myStopCardHtml(shown, all){
   };
   if (riding){
     const info = mine ? aboardInfo(placed(mine), MYSTOP_KM, STOP_KMS) : null;
+    CARD_NOW.info = info;
     if (info && !info.passed) return rideCardHtml(info, true, mine);
     RIDE_LAST = '';
     return quietStopCard(
@@ -7244,6 +7385,7 @@ function myStopCardHtml(shown, all){
   // With a stop each way, only the buses going the way of this one: a bus
   // the other way is never the one waited for here.
   const info = approachInfo(shown.map(placed), MYSTOP_KM, STOP_KMS, stopsSplit(MYSTOPS) ? waitWay() : 'all');
+  CARD_NOW.info = info;
   if (info) return rideCardHtml(info, false, shown.filter(function(b){ return b.id === info.id; })[0]);
   RIDE_LAST = '';
   return quietStopCard(shown.length
@@ -7268,7 +7410,7 @@ function quietStopCard(text, offBtn){
     stopNameHtml('name') +
     '<span class="rel"><span class="quiet">' + text + '</span></span></div>' +
     (offBtn ? '<button type="button" class="edit" onclick="leaveBus()">I got off</button>' : '') +
-    '<button type="button" class="edit" onclick="openStopPicker()">Change</button></div>';
+    '<button type="button" class="edit" onclick="openStopPicker()">Change</button>' + alertSwitchHtml() + '</div>';
 }
 // Where the card's picture last put a bus, and when it began gliding
 // there, so a redraw between positions carries the glide on, and the next
@@ -7429,7 +7571,8 @@ function rideCardHtml(info, riding, bus){
       // The sentence the card has always printed, now for screen readers: it
       // says all of the above in the order a person would.
       '<span class="vh">' + escapeHtml(words) + ' · updated ' + timeAgo(info.ts) + ' ago</span>' +
-      (canBuzz ? '<label class="buzz"><span>Buzz once when it’s two stops away</span>' +
+      // In the app, the alert that works with the phone locked takes its place.
+      (!sharing && alertPlugin() ? alertSwitchHtml() : canBuzz ? '<label class="buzz"><span>Buzz once when it’s two stops away</span>' +
         '<input type="checkbox" onchange="setBuzz(this.checked)"' + (buzzOn() ? ' checked' : '') + '></label>' : '') +
     '</div>';
 }
@@ -8251,7 +8394,9 @@ function slowFeed(){
   if (lowData()) return true;
   return !!sharing && !document.getElementById('onbusView').classList.contains('hidden');
 }
-function shouldPoll(lastAt){
+function shouldPoll(lastAt, woken){
+  // Woken by the bus alert (the BUS ALERT block), a locked phone asks too.
+  if (woken) return true;
   if (document.hidden) return false;
   if (slowFeed()) return Date.now() - (lastAt||0) >= SLOW_FEED_MS;
   return true;
@@ -8271,8 +8416,8 @@ let lastPositionsAt = 0;
 // The public ids of the buses this phone stopped sharing (stopSharing). Each
 // trip has its own, so one gone is gone for good.
 const GONE = Object.create(null);
-async function pollPositions() {
-  if (!shouldPoll(lastPositionsAt)) return;
+async function pollPositions(woken) {
+  if (!shouldPoll(lastPositionsAt, woken === true)) return;
   lastPositionsAt = Date.now();
   // p_self is our own session id, which only this phone holds, and the server
   // answers with is_self on our row rather than handing anyone else's session
@@ -8291,6 +8436,7 @@ async function pollPositions() {
   // pub_id, not the session id: see sql/04-session-id-privacy.sql. It is
   // stable for the length of a trip, which is all the map needs it for.
   positionsLoaded = true;
+  POSITIONS_OK_AT = Date.now();
   const rows = (res.data||[]).filter(function(v){ return drawableRow(v) && (v.is_self || !GONE[v.pub_id]); });
   BUSES = rows.map(function(v){
     return { pub_id:v.pub_id, lat:v.lat, lng:v.lng, speed:v.speed, self:!!v.is_self,
@@ -8788,6 +8934,16 @@ document.addEventListener('visibilitychange', function(){
                                  document.getElementById('askBody').textContent);
   else askUnnotify();
 });
+// A tapped notification opens the app where it is about: extra.go names the
+// tab. Held by the plugin until this is listening, so it works from cold.
+(function(){
+  const ln = appPlugin('LocalNotifications');
+  if (!ln || !ln.addListener) return;
+  appQuiet(function(){ return ln.addListener('localNotificationActionPerformed', function(e){
+    const x = e && e.notification && e.notification.extra;
+    if (x && (x.go === 'track' || x.go === 'share') && !WALK) switchTab(x.go);
+  }); });
+})();
 // The Android back button, through Capacitor's App plugin. With the plugin
 // and no listener, back only steps back through pages and otherwise does
 // nothing; with no plugin at all, Android 11 and older closed the app on

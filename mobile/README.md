@@ -1,8 +1,9 @@
 # The Android app
 
-A Capacitor shell for **sharers**: it loads the live site and adds the one
-thing a browser cannot do, which is keep GPS running with the screen locked
-or another app in front. Watchers never need it, and iPhone sharers still
+A Capacitor shell that loads the live site and adds what a browser cannot do:
+for **sharers**, keep GPS running with the screen locked or another app in
+front, and for **riders waiting**, an alert on a locked phone when their bus
+is two stops away. Watching the map never needs it, and iPhone sharers still
 use the website with the screen on.
 
 ## What it is, and what it deliberately is not
@@ -39,6 +40,13 @@ in `index.html`, under the suites, like everything else.
 | `@capacitor/local-notifications` | Two jobs. It asks for Android 13's notification permission, without which the sharing notification is hidden. And it turns a trip question asked while the app is in the background (wrong direction, still on the bus, trip finished) into a notification, because the wrong-direction one takes the bus off the map until it is answered. |
 | `@capacitor/app` | The back button. Without it, Android 11 and older closed the app on back, which stopped a trip, and back never closed a pop-up. `appBack()` in the page closes what is open, one layer at a time, and otherwise puts the app in the background. |
 | `@capacitor/filesystem` and `@capacitor/share` | A backup, a link to a bus, the tracker's own link (Send the tracker), a ticket's picture (Send a picture) and a tip QR a rider saves (Save the QR) go to the phone's share sheet. A WebView has no `navigator.share`, and it drops a download without a word, so a backup "saved to your downloads" was never saved. `appSendFile()` writes the backup, or the picture as base64, to the app's cache and shares the file. |
+
+**And one of its own,** `BusWatch` (`BusWatchPlugin.java`,
+`BusWatchService.java`): the alert for a rider waiting with the phone locked.
+It is a notification, a timer and a wake lock that say "tick" to the page
+every 20 to 60 seconds, two hours at most; the page fetches the buses, decides
+and rings, through local-notifications. It holds no logic to test: keep it
+that way. `docs/ARCHITECTURE.md`, "The bus alert".
 
 The manifest adds two things the plugins leave out. `VIBRATE`, or the WebView
 ignores `navigator.vibrate` and the saved stop's "buzz once" never buzzes.
@@ -150,8 +158,9 @@ bundle explorer offers a signed universal APK carrying Play's own signature.
 - **Name:** "Fibi: Bus Tracker PH" on the listing, "Fibi" under the icon
   (`strings.xml`). The privacy panel names the app the same way, because Play
   asks a privacy policy to name the app or the developer as the listing does.
-- **Permissions:** fine and coarse location, a foreground service of type
-  location, notifications, vibrate, internet and wake lock. No background
+- **Permissions:** fine and coarse location, foreground services of type
+  location and of type data sync, notifications, vibrate, internet and wake
+  lock. No background
   location: the service starts only from a tap on "Start sharing my
   location" with the app on screen. The line under it that said the bus
   shows on the public map until Stop went in October 2026, at the
@@ -164,6 +173,14 @@ bundle explorer offers a signed universal APK carrying Play's own signature.
   nobody answers". Play
   wants a short video of it: Start, the notification, the screen locked, the
   bus still moving on a second phone, Stop.
+  Since the bus alert there is a second: type `data sync`, use case "Network
+  transfer: upload or download", for "the user, waiting at a stop, switches on
+  an alert; the app fetches live bus positions until their bus is two stops
+  away, then notifies them and stops, within two hours". If it is deferred or
+  interrupted, the rider misses the bus. The video: the switch on the saved
+  stop's card, the notification, the screen locked, the alert, the
+  notification gone. The bundle with it cannot go out until this is
+  answered in Play Console.
 - **Privacy policy:** `https://community-bus-tracker.netlify.app/#privacy`,
   which opens the privacy panel. The panel is the policy, for the site and the
   app alike.
@@ -302,7 +319,12 @@ goes to volunteers, do one real trip and check:
    and opening the app again asks "Still on the bus?".
 7. Note the battery used over the whole trip. The GPS plugin asks for a fix
    every second, at full accuracy.
-8. Save a backup from My tickets, and send a link to a bus: both open the
+8. Save a stop, switch on its alert with a bus far off, lock the phone and
+   put it in a pocket: the alert comes at two stops, and the notification
+   goes. Try it past ten minutes, on mobile data, and on a Xiaomi, Oppo or
+   Vivo, whose battery savers are the likeliest to stop it. Note the battery
+   used over an hour's wait.
+9. Save a backup from My tickets, and send a link to a bus: both open the
    phone's share sheet.
 
 Some phone makers (Xiaomi, Oppo, Vivo, Huawei, common on this route) kill

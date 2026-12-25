@@ -35,7 +35,8 @@ company's name or initials, for the same reason.
   stop still between them, or on board your stop coming up to the windscreen —
   *about 5 stops before yours · 3.0 km* — measured along the road
   rather than as the crow flies. Two stops out it says **Malapit na!**, and
-  **Sakay na!** when yours is next; phones that can vibrate can buzz once.
+  **Sakay na!** when yours is next; phones that can vibrate can buzz once,
+  and the Android app can alert you with the phone locked.
   Pick from the route's own stop list, type a place along the route that is
   not on it (*Jollibee Imus*), or drop a pin. Going both ways, save one for
   each direction and switch with a tap. There is also an opt-in ➤

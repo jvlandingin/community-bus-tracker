@@ -1494,6 +1494,137 @@ function run(page, include, label, configText, setup) {
     'a watcher left running by a page that went mid-trip is let go when the next one opens', orphan.removed.join(',') || 'none');
   back2.w.close();
 
+  console.log('\n=== 20. the bus alert, on a locked phone ===');
+  // The Android side is a timer and a notification (BusWatchService.java);
+  // what is near, what is said and when it ends are the page's, driven here
+  // with a stand-in for the plugin and the page hidden, as a locked phone's is.
+  {
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+    const bw = { starts: [], beats: [], stops: [], on: {} }, ln = { rings: [], channels: [], on: {}, display: 'granted' };
+    let rows = [], asks = 0;
+    const cpAt = i => ({ lat: +cps[i][2], lng: +cps[i][3] });
+    const busAt = (f, extra) => { const a = cpAt(3), b = cpAt(4); return { pub_id: 'c1'.repeat(16), lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f,
+      direction: 'north', bus_label: '98018', updated_at: new Date().toISOString(), is_self: false, ...extra }; };
+    const t = await run('/index.html', () => true, 'alert', null, window => {
+      const passOn = window.fetch;
+      window.fetch = (u, o) => {
+        const fn = (/\/rpc\/(\w+)/.exec(String(u)) || [])[1];
+        if (!fn) return passOn(u, o);
+        if (fn === 'get_positions') asks++;
+        const body = fn === 'get_positions' ? rows : fn === 'get_settings' ? { settings: {}, notice: null } : fn === 'get_sightings' ? [] : null;
+        return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }));
+      };
+      window.Capacitor = { isNativePlatform: () => true, Plugins: {
+        BackgroundGeolocation: { addWatcher(){ return 'w1'; }, removeWatcher(){ return Promise.resolve(); } },
+        LocalNotifications: {
+          requestPermissions(){ return Promise.resolve({ display: ln.display }); },
+          createChannel(c){ ln.channels.push(c); return Promise.resolve(); },
+          schedule(o){ ln.rings.push(...o.notifications); return Promise.resolve(); }, cancel(){ return Promise.resolve(); },
+          addListener(ev, fn){ ln.on[ev] = fn; return Promise.resolve(); }
+        },
+        BusWatch: {
+          start(o){ bw.starts.push(o); return Promise.resolve(); }, beat(o){ bw.beats.push(o); return Promise.resolve(); },
+          stop(o){ bw.stops.push(o || {}); return Promise.resolve(); }, addListener(ev, fn){ bw.on[ev] = fn; return Promise.resolve(); }
+        }
+      } };
+    });
+    const { w, d } = t, card = d.getElementById('myStop'), $ = s => card.querySelector(s);
+    const last = () => bw.beats[bw.beats.length - 1] || {};
+    const tick = async () => { w.eval('lastPositionsAt = 0'); bw.on.tick(); await pause(60); };
+    const lock = on => { Object.defineProperty(d, 'hidden', { value: on, configurable: true }); d.dispatchEvent(new w.Event('visibilitychange')); };
+    check(bw.stops.length === 1, 'an alert left on by a page that has gone is ended when the next one opens');
+    w.setMyStop('My stop', cpAt(4).lat, cpAt(4).lng);
+    check(/Alert me at two stops away, even locked/.test(card.textContent) && !/Buzz once/.test(card.textContent),
+      'in the app the card offers an alert that works locked, in the place of Buzz once, and with no bus on the map yet');
+    check(!/even locked/.test(ok.d.getElementById('myStop').textContent) && ok.w.eval("alertSwitchHtml()") === '', 'a browser is never offered it');
+
+    ln.display = 'denied';
+    await w.toggleAlert(true);
+    check(!bw.starts.length && !$('.buzz input').checked && /Allow notifications/.test(d.getElementById('toast').textContent),
+      'with notifications blocked nothing starts, and the switch goes back');
+    ln.display = 'granted';
+    await w.toggleAlert(true);
+    const st = bw.starts[0] || {};
+    check(bw.starts.length === 1 && st.minutes === 120 && st.text === 'No bus coming to My stop yet.' && $('.buzz input').checked,
+      'switched on, it watches for two hours at most, and says what for', st.text);
+    check(!!st.timeText && !!st.lostText && !!st.endTitle, 'and hands over the words for ending by itself, so it never ends in silence');
+    check(ln.channels.length === 1 && ln.channels[0].importance === 4 && ln.channels[0].vibration === true && ln.channels[0].visibility === 1,
+      'the alert has a channel of its own that sounds, vibrates and shows on the lock screen');
+
+    lock(true);
+    asks = 0;
+    await w.pollPositions();
+    check(asks === 0, 'locked, the page\'s own polling still rests');
+    rows = [busAt(0)];
+    await tick();
+    check(asks === 1 && /^About \d+ stops before My stop · 11 km$|^About \d+ stops before My stop · \d+ km$/.test(last().text) && last().every === 60,
+      'woken by the plugin it asks once, and the notification says where the bus is; far off, once a minute', last().text + ' every ' + last().every);
+    rows = [busAt(.5)];
+    await tick();
+    check(last().every === 20 && !ln.rings.length, 'nearer, every 20 seconds', last().text);
+    check(bw.beats.every(b => !/\bmin|\bETA|arriv/i.test(b.text)), 'never minutes');
+    rows = [busAt(.93)];
+    await tick();
+    const ring = ln.rings[0] || {};
+    check(ln.rings.length === 1 && /^(Malapit|Sakay) na!$/.test(ring.title) && /^Bus 98018/.test(ring.body) && /My stop\.$/.test(ring.body) && ring.channelId === 'bus-near',
+      'two stops away or less it rings', ring.title + ' ' + ring.body);
+    check(bw.stops.length === 2 && w.eval('ALERT') === null && !$('.buzz input').checked, 'once, and then it is over: the plugin is stopped and the phone can sleep');
+    await tick();
+    check(ln.rings.length === 1 && bw.stops.length === 3, 'a wake that comes after that rings nothing, and stops the plugin again');
+
+    // Switched on with a bus two stops away: they are looking at it.
+    lock(false);
+    rows = [busAt(.86)]; w.eval('lastPositionsAt = 0'); await w.pollPositions();
+    const lv = () => w.eval('alertLevel(CARD_NOW.info)');
+    if (lv() === 1){
+      await w.toggleAlert(true);
+      check(ln.rings.length === 1 && w.eval('!!ALERT'), 'switched on with a bus already near, it does not ring for what is on the screen');
+      rows = [busAt(.985)]; lock(true); await tick();
+      check(ln.rings.length === 2 && ln.rings[1].title === 'Sakay na!', 'and rings when that bus is next', ln.rings[1] && ln.rings[1].body);
+      lock(false);
+    } else check(false, 'the test bus is one or two stops away', String(lv()));
+    // On the bus: the same alert, for getting off.
+    rows = [busAt(.3)]; w.eval('lastPositionsAt = 0'); await w.pollPositions();
+    w.boardBus('c1'.repeat(16));
+    await w.toggleAlert(true);
+    rows = [busAt(.985)]; lock(true); await tick();
+    check(ln.rings.length === 3 && ln.rings[2].title === 'Bababa na!', 'on a bus, it rings for getting off', ln.rings[2] && ln.rings[2].body);
+    lock(false); w.eval('setAboard(null)');
+
+    // Every way it ends.
+    rows = []; w.eval('lastPositionsAt = 0'); await w.pollPositions();
+    await w.toggleAlert(true);
+    bw.on.stopped();
+    check(w.eval('ALERT') === null && !$('.buzz input').checked, 'Stop on the notification, or its two hours, switches the card off too');
+    await w.toggleAlert(true);
+    w.eval('POSITIONS_OK_AT = Date.now() - 100000; ALERT.beat = 0');
+    w.alertCheck();
+    check(last().text === 'No connection. Still trying.', 'with no signal the notification says so, instead of an old place', last().text);
+    w.dispatchEvent(new w.Event('pagehide'));
+    check(bw.stops[bw.stops.length - 1].lost === true, 'leaving the page ends it out loud: the rider is told it is off');
+    w.clearMyStop();
+    check(w.eval('ALERT') === null, 'and removing the stop ends it');
+    ln.on.localNotificationActionPerformed({ actionId: 'tap', notification: { extra: { go: 'share' } } });
+    check(d.getElementById('trackView').classList.contains('hidden'), 'tapping a notification opens the tab it is about');
+    check(!t.errors.length, 'nothing threw', t.errors.join(' | '));
+    w.close();
+
+    // The Android half, read as text: CI builds it, nothing here can run it.
+    const A = path.join(APP, 'mobile/android/app/src/main'), J = path.join(A, 'java/org/communitybustracker/app');
+    const man = fs.readFileSync(path.join(A, 'AndroidManifest.xml'), 'utf8'), rd = f => fs.readFileSync(path.join(J, f), 'utf8');
+    const plug = rd('BusWatchPlugin.java'), svc = rd('BusWatchService.java');
+    check(/name="\.BusWatchService"\s+android:exported="false"\s+android:foregroundServiceType="dataSync"/.test(man) && /FOREGROUND_SERVICE_DATA_SYNC"/.test(man) &&
+          /WAKE_LOCK"/.test(man) && !/uses-permission[^>]*ACCESS_BACKGROUND_LOCATION/.test(man),
+      'the service is this app\'s alone, of the type that fetches data, and asks for no location');
+    check(/name = "BusWatch"/.test(plug) && /registerPlugin\(BusWatchPlugin\.class\);\s+super\.onCreate/.test(rd('MainActivity.java')), 'the plugin has the name the page calls, and is registered before the page loads');
+    check(['start', 'beat', 'stop'].every(m => new RegExp('@PluginMethod\\s+public void ' + m + '\\(').test(plug)) && /notifyListeners\("tick"/.test(plug) && /notifyListeners\("stopped"/.test(plug),
+      'with the three calls the page makes and the two events it hears');
+    const given = [...plug.matchAll(/"(title|text|stop|endTitle|timeText|lostText|every|minutes)"/g)].map(m => m[1]);
+    check(Object.keys(st).every(k => given.includes(k)), 'and it takes every word the page hands it', Object.keys(st).join());
+    check(!/latitude|supabase|https?:/i.test(plug + svc), 'and it knows no place, no stop and no server');
+  }
+
+
   console.log('\n=== 14. a trip: what it sends, what it shows, and every way it ends ===');
   // The real sharing code, driven with a stand-in for the GPS and for
   // Supabase, and held to what a review in October 2026 found: speed was

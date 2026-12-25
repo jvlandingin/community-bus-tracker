@@ -302,6 +302,16 @@ The app takes its location from Google Play services, so a phone without
 them, like most Huawei phones launched since 2019, cannot run it from any
 source.
 
+## The check on an emulator
+
+"android" in the Actions tab, Run workflow, also runs `mobile/check/check.js`:
+the app on an emulator, against that commit's own page with one made-up bus,
+its screen locked and in Doze. It checks that the bus alert goes on asking past
+the five minutes after which Android slows a hidden page, rings and lets the
+phone sleep, that it says so when the app is swiped away, and that the
+reminder to share comes with the app closed and after a restart. Stock Android
+only: it knows nothing of batteries, or of the makers' battery savers below.
+
 ## What has not been proven yet
 
 This was built and its page-side switch tested without a phone. Before it

@@ -21,7 +21,7 @@ node tests/test-hours.js      # split operating hours, the en-route allowance, t
 node tests/test-guard.js      # wrong-direction detection on simulated trips; the admin page's "doesn't look like a bus"
 node tests/test-strip.js      # progress strip position and wording, the town lines in the popup
 node tests/test-prompts.js    # idle, end-of-trip, your-stop and direction prompts
-node tests/test-mystop.js     # the saved stop: which bus is coming, how far, how many stops, the card, where sharing stops, the search for stops and places
+node tests/test-mystop.js     # the saved stop: which bus is coming, how far, how many stops, the card, where sharing stops, the search for stops and places, a stop each way
 node tests/test-thanks.js     # saying salamat: the words, who is offered it, what it never draws; the ticket, the album, its luck, your bus; spare parts, the shop, the look, backups; the ticket's postcard; tips and the QR they are drawn with
 node tests/test-signboard.js  # the dot-matrix route board, the boards drawn into other pages, the icon and the mark
 node tests/test-pictures.js   # the coach, the empty map's scenes, the marks, the checkpoint lines, the covers, the ticket's picture and sights, your bus, the ride, the saved stop's picture, the trip's first window, the ticket's postcard
@@ -61,6 +61,13 @@ The Android app builds from `mobile/` (JDK 21 and the Android SDK needed);
 cd mobile && npm ci && npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
+
+Run by hand from the Actions tab, the same workflow also puts the app on an
+emulator and locks its screen (`mobile/check/check.js`): the bus alert in Doze,
+and the reminder to share with the app closed and after a restart. Run it
+after changing `BusWatchService.java`, `alertCheck()` or `armRemind()`. It
+answers the page itself, with one made-up bus, so it never touches the live
+database.
 
 The bundle for Google Play is built by `.github/workflows/android-release.yml`
 ("Android release bundle" in the Actions tab), only when run by hand: it

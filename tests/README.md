@@ -17,7 +17,7 @@ node test-hours.js      # split operating hours, the en-route allowance, the hou
 node test-guard.js      # wrong-direction detection on simulated trips; the admin page's "doesn't look like a bus"
 node test-strip.js      # progress strip position and wording, the town lines in the popup
 node test-prompts.js    # idle, end-of-trip, your-stop and direction prompts
-node test-mystop.js     # the saved stop: which bus is coming, how far, how many stops, the card, where sharing stops, the search for stops and places
+node test-mystop.js     # the saved stop: which bus is coming, how far, how many stops, the card, where sharing stops, the search for stops and places, a stop each way
 node test-thanks.js     # saying salamat: the words, who is offered it, what it never draws; the ticket, the album, its postcard; tips and the QR they are drawn with
 node test-signboard.js  # the dot-matrix route board: its letters, the boards drawn into other pages, the mark
 node test-pictures.js   # the coach and the empty map's scenes, the marks, the checkpoint lines, the covers, the ticket's picture, the trip's first window, the ticket's postcard
